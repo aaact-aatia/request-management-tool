@@ -52,7 +52,8 @@ services:
       args:
         COMPOSER_FILE: composer-test.json
         COMPOSER_INSTALL_FLAGS: --dev
-        PHP_IMAGE: php:8.5-apache
+        PHP_IMAGE: mirror.gcr.io/library/php:8.5-apache
+        COMPOSER_IMAGE: mirror.gcr.io/library/composer:2
     depends_on:
       test-db:
         condition: service_healthy

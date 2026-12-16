@@ -1,6 +1,7 @@
-ARG PHP_IMAGE=php:8.5-apache
+ARG PHP_IMAGE=mirror.gcr.io/library/php:8.5-apache
+ARG COMPOSER_IMAGE=mirror.gcr.io/library/composer:2
 
-FROM composer:2 AS vendor
+FROM ${COMPOSER_IMAGE} AS vendor
 
 WORKDIR /app
 ARG COMPOSER_FILE=app/composer.json
