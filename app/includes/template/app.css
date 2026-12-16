@@ -49,6 +49,10 @@
 	}
 
 	/*Menu bar - links*/
+	html.rmt-wet-pending #wb-sm .menu>li>ul.sm {
+		display: none;
+	}
+
 	#wb-sm .menu>li>a,
 	#wb-sm .menu>li>details>summary {
 		color: #335075;

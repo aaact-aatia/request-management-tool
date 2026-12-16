@@ -33,6 +33,21 @@ $fullPageTitle = $pageTitle . ' - ' . $appName . ' - ' . $orgName;
 <html class="no-js" lang="<?= $htmlLang ?>" xml:lang="<?= $htmlLang ?>" dir="ltr">
 	<head>
 		<meta charset="utf-8">
+		<script>
+			(function (doc) {
+				if (/(^|[?&])wbdisable=true(?:&|$)/.test(window.location.search)) {
+					return;
+				}
+
+				var className = 'rmt-wet-pending';
+				doc.documentElement.classList.add(className);
+				window.setTimeout(function () {
+					if (!doc.querySelector('#wb-sm details')) {
+						doc.documentElement.classList.remove(className);
+					}
+				}, 5000);
+			}(document));
+		</script>
 
 		<!-- Web Experience Toolkit (WET) / Boîte à outils de l'expérience Web (BOEW)
 		wet-boew.github.io/wet-boew/License-en.html / wet-boew.github.io/wet-boew/Licence-fr.html -->
