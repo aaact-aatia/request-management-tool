@@ -196,6 +196,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Upgrade PHP runtime to 8.5 ([ad6715c](https://github.com/aaact-aatia/request-management-tool/commit/ad6715c291871c67025ef14ea7665d4be1fd5cc1))
 
+- Use unauthenticated container mirrors ([915c683](https://github.com/aaact-aatia/request-management-tool/commit/915c6837d08c1deb1e8fc4f3851f488cfa66f448))
+
 
 ### CI/CD
 
@@ -440,6 +442,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Regenerate CHANGELOG.md [skip ci] ([343b70a](https://github.com/aaact-aatia/request-management-tool/commit/343b70a7fa67a9933b21bb68012673fab7ca50d3))
 
 - Regenerate CHANGELOG.md [skip ci] ([f1f1a92](https://github.com/aaact-aatia/request-management-tool/commit/f1f1a92b39d69c046d98fefafcd30720cbe31d03))
+
+- Regenerate CHANGELOG.md [skip ci] ([e1923c8](https://github.com/aaact-aatia/request-management-tool/commit/e1923c80f34ca6263f475d66c9e5866aadf1a0d1))
 
 
 ### Fixed
@@ -697,6 +701,12 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Use request language for resolved emails ([8581a4c](https://github.com/aaact-aatia/request-management-tool/commit/8581a4c4afd109f3613b64a0ed56170108c8356a))
 
 - Address bulk anonymization review feedback ([b6a1b5a](https://github.com/aaact-aatia/request-management-tool/commit/b6a1b5a9f758d3531480b1824189f4e2ed765cfa))
+
+- Restore administration menu contrast ([28a69d2](https://github.com/aaact-aatia/request-management-tool/commit/28a69d2f53ff10539178808c6c0f7c581488428f))
+
+- Prevent administration menu load flash ([6caadc1](https://github.com/aaact-aatia/request-management-tool/commit/6caadc1b63e0b57974422b0d36be39bb6a5733d2))
+
+- Preserve mobile administration menu ([f75c605](https://github.com/aaact-aatia/request-management-tool/commit/f75c605d62f693d1bac199d3e378fb18de4bbae2))
 
 
 ### Other
