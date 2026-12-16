@@ -117,27 +117,30 @@ $menuLangStrings = $menu_text[$lang_code];
 				// Administration menu is restricted to admin/superadmin.
 				if ($isAdminAccount || $isSuperAdmin) {
 				?>
-					<li><a href="#admin-menu" class="item"><?= htmlspecialchars($menuLangStrings['admin']) ?></a>
-						<ul class="sm list-unstyled" id="admin-menu" role="menu">
-							<li><a href="/teams.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['contacts']) ?></a></li>
-							<li><a href="/notification-templates.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['notification_templates']) ?></a></li>
-							<?php
-							// Only Super admins can access this option
-						if ($isSuperAdmin) {
-							?>
-							<li><a href="/catalogue.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['catalogue']) ?></a></li>
-							<li><a href="/holidays-mgmt.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['holidays']) ?></a></li>
-							<li><a href="/gcnotify-settings.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['gcnotify_settings']) ?></a></li>
-							<?php } ?>
-							<li><a href="/organizations.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['organizations']) ?></a></li>
-							<li><a href="/status.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['status']) ?></a></li>
-							<?php
-							// Only Super admins can access this option
-						if ($isSuperAdmin) {
-							?>
-								<li><a href="/users.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['users']) ?></a></li>
-							<?php } ?>
-						</ul>
+					<li>
+						<details>
+							<summary class="item"><?= htmlspecialchars($menuLangStrings['admin']) ?></summary>
+							<ul class="sm list-unstyled" id="admin-menu" role="menu">
+								<li><a href="/teams.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['contacts']) ?></a></li>
+								<li><a href="/notification-templates.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['notification_templates']) ?></a></li>
+								<?php
+								// Only Super admins can access this option
+								if ($isSuperAdmin) {
+								?>
+								<li><a href="/catalogue.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['catalogue']) ?></a></li>
+								<li><a href="/holidays-mgmt.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['holidays']) ?></a></li>
+								<li><a href="/gcnotify-settings.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['gcnotify_settings']) ?></a></li>
+								<?php } ?>
+								<li><a href="/organizations.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['organizations']) ?></a></li>
+								<li><a href="/status.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['status']) ?></a></li>
+								<?php
+								// Only Super admins can access this option
+								if ($isSuperAdmin) {
+								?>
+									<li><a href="/users.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['users']) ?></a></li>
+								<?php } ?>
+							</ul>
+						</details>
 					</li>
 				<?php
 				}
