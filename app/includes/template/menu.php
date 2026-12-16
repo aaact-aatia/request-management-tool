@@ -123,7 +123,7 @@ $menuLangStrings = $menu_text[$lang_code];
 							<li><a href="/notification-templates.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['notification_templates']) ?></a></li>
 							<?php
 							// Only Super admins can access this option
-						if ($isSuperAdmin) {
+							if ($isSuperAdmin) {
 							?>
 							<li><a href="/catalogue.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['catalogue']) ?></a></li>
 							<li><a href="/holidays-mgmt.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['holidays']) ?></a></li>
@@ -133,7 +133,7 @@ $menuLangStrings = $menu_text[$lang_code];
 							<li><a href="/status.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['status']) ?></a></li>
 							<?php
 							// Only Super admins can access this option
-						if ($isSuperAdmin) {
+							if ($isSuperAdmin) {
 							?>
 								<li><a href="/users.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['users']) ?></a></li>
 							<?php } ?>
