@@ -445,6 +445,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([e1923c8](https://github.com/aaact-aatia/request-management-tool/commit/e1923c80f34ca6263f475d66c9e5866aadf1a0d1))
 
+- Regenerate CHANGELOG.md [skip ci] ([832da3a](https://github.com/aaact-aatia/request-management-tool/commit/832da3ac92b675329c6d31fd34b6b04ad84da08c))
+
 
 ### Fixed
 
@@ -707,6 +709,10 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Prevent administration menu load flash ([6caadc1](https://github.com/aaact-aatia/request-management-tool/commit/6caadc1b63e0b57974422b0d36be39bb6a5733d2))
 
 - Preserve mobile administration menu ([f75c605](https://github.com/aaact-aatia/request-management-tool/commit/f75c605d62f693d1bac199d3e378fb18de4bbae2))
+
+- Reconcile fresh install schema and seeds ([a7d22e8](https://github.com/aaact-aatia/request-management-tool/commit/a7d22e8c9ec3236cbfbd3c730c2a32d5b6fadff6))
+
+- Propagate PHP lint failures ([ddc489e](https://github.com/aaact-aatia/request-management-tool/commit/ddc489ee2e5e98ceb64aacca19a39bbde923ff4d))
 
 
 ### Other
