@@ -1,5 +1,5 @@
 #!/bin/bash
-set -u
+set -eu
 
 cd "$(dirname "$0")"
 
