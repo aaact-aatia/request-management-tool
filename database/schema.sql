@@ -190,23 +190,8 @@ CREATE TABLE IF NOT EXISTS `tbladminlog` (
   KEY `triageid` (`triageid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `tblcontacts` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `teamnameen` varchar(100) NOT NULL,
-  `teamnamefr` varchar(100) NOT NULL,
-  `teamemail` varchar(255) NOT NULL,
-  `contactname` varchar(200) NOT NULL,
-  `contactemail` varchar(255) NOT NULL,
-  `escalationcontactname` varchar(200) DEFAULT NULL,
-  `escalationcontactemail` varchar(255) DEFAULT NULL,
-  `dateupdated` timestamp NULL DEFAULT NULL,
-  `updatedby` int(11) DEFAULT NULL,
-  `status` tinyint(1) DEFAULT 1,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 CREATE TABLE IF NOT EXISTS `tblteams` (
-  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Matches tblcontacts.id for request/team permission compatibility',
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Stable team identifier used by request visibility rules',
   `nameen` varchar(100) NOT NULL,
   `namefr` varchar(100) NOT NULL,
   `email` varchar(255) NOT NULL,

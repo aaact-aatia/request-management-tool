@@ -34,3 +34,5 @@ do
 	compose_run --entrypoint php test-runner \
 		/var/www/html/vendor/bin/phpunit -c /var/www/phpunit.xml "$suite"
 done
+
+./tests/validate-seed-profiles.sh
