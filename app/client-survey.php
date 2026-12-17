@@ -44,35 +44,22 @@ function rmt_get_survey_team_contact(mysqli $link, int $requestId, string $langu
 
 	$sql = "SELECT t.email AS team_email,
 				   t.nameen AS team_name_en,
-				   t.namefr AS team_name_fr,
-				   c2.teamemail AS contact_team_email,
-				   c2.teamnameen AS contact_team_name_en,
-				   c2.teamnamefr AS contact_team_name_fr
+				   t.namefr AS team_name_fr
 			FROM tbltriage tr
 			LEFT JOIN tblcatalogue cat ON cat.id = tr.catalogueid
 			LEFT JOIN tblteams t ON t.id = cat.contactid
-			LEFT JOIN tblcontacts c2 ON c2.id = cat.contactid
 			WHERE tr.id = '$requestId'
 			LIMIT 1";
 	$result = mysqli_query($link, $sql);
 	if ($result && mysqli_num_rows($result) > 0) {
 		$row = mysqli_fetch_assoc($result);
 		$teamLabel = trim((string)($isFrench ? ($row['team_name_fr'] ?? '') : ($row['team_name_en'] ?? '')));
-		$contactTeamLabel = trim((string)($isFrench ? ($row['contact_team_name_fr'] ?? '') : ($row['contact_team_name_en'] ?? '')));
 		$teamEmail = trim((string)($row['team_email'] ?? ''));
 
 		if ($teamEmail !== '') {
 			return [
 				'email' => $teamEmail,
 				'label' => ($teamLabel !== '') ? $teamLabel : $fallback['label'],
-			];
-		}
-
-		$contactTeamEmail = trim((string)($row['contact_team_email'] ?? ''));
-		if ($contactTeamEmail !== '') {
-			return [
-				'email' => $contactTeamEmail,
-				'label' => ($contactTeamLabel !== '') ? $contactTeamLabel : $fallback['label'],
 			];
 		}
 	}

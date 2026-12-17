@@ -7,6 +7,12 @@ SET CHARACTER SET utf8mb4;
 -- Organization applied titles (Part 1 and Part 2 official snapshot)
 SOURCE /opt/rmt-seeds/migrations/016-create-organizations.sql;
 
+-- Current app-wide notification defaults
+SOURCE /opt/rmt-seeds/migrations/032-sync-notification-template-updates.sql;
+SOURCE /opt/rmt-seeds/migrations/033-add-details-updated-notification-templates.sql;
+SOURCE /opt/rmt-seeds/migrations/034-update-notification-template-defaults.sql;
+SOURCE /opt/rmt-seeds/migrations/035-add-survey-completed-notification-templates.sql;
+
 -- Account types
 INSERT INTO `tblaccounttype` (`id`, `nameen`, `namefr`, `status`) VALUES
 (3, 'Manager', 'Gestionnaire', 1),

@@ -107,12 +107,12 @@ $legends = [
 	],
 	'tblservices' => [
 		'# catalogueid: Service category ID (reference tblcatalogue)',
-		'# contactid: Contact person ID (reference tblcontacts)',
+		'# contactid: Responsible team ID (reference tblteams)',
 		'# status: 0=Inactive, 1=Active',
 	],
 	'tblsubservices' => [
 		'# serviceid: Parent Service ID (reference tblservices)',
-		'# contactid: Contact person ID (reference tblcontacts)',
+		'# contactid: Responsible team ID (reference tblteams)',
 		'# status: 0=Inactive, 1=Active',
 	],
 	'tblcatalogue' => [
