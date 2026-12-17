@@ -1,51 +1,17 @@
 #!/bin/bash
-cd /Users/shawn.thompson/_git/aaact-aatia/request-management-tool
+set -eu
+
+cd "$(dirname "$0")"
 
 # Start docker if not running
-docker compose up -d web mysql
+docker compose up -d web db
 
 # Give containers a moment to start
 sleep 3
 
-# Validate key modified PHP files
-echo "Validating PHP syntax for modified files..."
-FILES=(
-    "app/includes/helpers.php"
-    "app/settings.php"
-    "app/teams.php"
-    "app/status.php"
-    "app/sources.php"
-    "app/products.php"
-    "app/indexresolved.php"
-    "app/index.php"
-    "app/clonerequest.php"
-    "app/viewrequest.php"
-    "app/includes/appmenu.php"
-    "app/includes/ecomms.php"
-    "app/catalogue-mgmt.php"
-    "app/catalogue-sub-mgmt.php"
-    "app/includes/add-subservice.php"
-    "app/includes/delete-catalogue.php"
-    "app/includes/add-source.php"
-    "app/includes/delete-users.php"
-    "app/includes/delete-status.php"
-    "app/includes/delete-teams.php"
-    "app/includes/admin-csv-import.php"
-    "app/includes/admin-csv-buttons.php"
-    "app/includes/admin-csv-export.php"
-)
-
-ERRORS=0
-for file in "${FILES[@]}"; do
-    if docker compose exec -T web php -l "/var/www/html/$file" > /dev/null 2>&1; then
-        echo "✓ $file"
-    else
-        echo "✗ $file"
-        docker compose exec -T web php -l "/var/www/html/$file"
-        ((ERRORS++))
-    fi
-done
+echo "Validating PHP syntax..."
+docker compose exec -T web sh -lc \
+    "find /var/www/html -name '*.php' -print0 | xargs -0 -n1 php -l"
 
 echo ""
-echo "Validation complete. Errors: $ERRORS"
-exit $ERRORS
+echo "Validation complete. No syntax errors detected."
