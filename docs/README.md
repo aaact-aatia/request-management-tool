@@ -103,3 +103,4 @@ When making architectural changes:
 - [Main README](../README.md) - Project overview and setup
 - [Copilot Instructions](../.github/copilot-instructions.md) - AI agent guidance
 - [Improvements Roadmap](../IMPROVEMENTS.md) - Future enhancement plans
+- [DAID static site integration](daid-static-site.md) - English and French deployment documentation

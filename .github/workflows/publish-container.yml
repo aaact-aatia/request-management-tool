@@ -30,6 +30,43 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Resolve latest successful DAID artifact build
+        id: daid
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.DAID_ARTIFACT_TOKEN }}
+          script: |
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner: 'aaact-aatia',
+              repo: 'daid-anci',
+              workflow_id: '.github/workflows/artifact.yml',
+              branch: 'main',
+              status: 'success',
+              per_page: 1
+            });
+
+            const run = data.workflow_runs[0];
+            if (!run) {
+              core.setFailed('No successful Build DAID static artifact run was found on main.');
+              return;
+            }
+
+            core.setOutput('run-id', run.id);
+            core.setOutput('commit', run.head_sha);
+            core.info(`Using DAID workflow run ${run.id} from commit ${run.head_sha}.`);
+
+      - name: Download DAID static site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: daid-site
+          path: daid-site
+          repository: aaact-aatia/daid-anci
+          run-id: ${{ steps.daid.outputs.run-id }}
+          github-token: ${{ secrets.DAID_ARTIFACT_TOKEN }}
+
+      - name: Validate downloaded DAID artifact
+        run: scripts/validate-daid-artifact.sh daid-site
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -45,6 +82,32 @@ jobs:
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Build image for DAID validation
+        run: docker build -t rmt-daid-validation:${{ github.sha }} .
+
+      - name: Validate DAID in the final container
+        run: |
+          container_id="$(docker run -d -p 127.0.0.1:8089:80 rmt-daid-validation:${{ github.sha }})"
+          trap 'docker rm -f "$container_id"' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error http://127.0.0.1:8089/daid/index.html >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker logs "$container_id"
+              exit 1
+            fi
+            sleep 1
+          done
+
+          docker exec "$container_id" test -f /var/www/html/daid/index.html
+          curl --fail --silent --show-error http://127.0.0.1:8089/daid/ | grep -F 'url=/daid/en/'
+          curl --fail --silent --show-error http://127.0.0.1:8089/daid/en/ | grep -F '<html lang="en">'
+          curl --fail --silent --show-error http://127.0.0.1:8089/daid/fr/ | grep -F '<html lang="fr">'
+          curl --fail --silent --show-error http://127.0.0.1:8089/daid/en/services/ | grep -F '<html lang="en">'
+          curl --fail --silent --show-error http://127.0.0.1:8089/daid/fr/services/ | grep -F '<html lang="fr">'
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
