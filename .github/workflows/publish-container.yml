@@ -34,7 +34,7 @@ jobs:
         id: daid
         uses: actions/github-script@v7
         with:
-          github-token: ${{ github.token }}
+          github-token: ${{ secrets.DAID_ARTIFACT_TOKEN }}
           script: |
             const { data } = await github.rest.actions.listWorkflowRuns({
               owner: 'aaact-aatia',
@@ -62,7 +62,7 @@ jobs:
           path: daid-site
           repository: aaact-aatia/daid-anci
           run-id: ${{ steps.daid.outputs.run-id }}
-          github-token: ${{ github.token }}
+          github-token: ${{ secrets.DAID_ARTIFACT_TOKEN }}
 
       - name: Validate downloaded DAID artifact
         run: scripts/validate-daid-artifact.sh daid-site

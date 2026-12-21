@@ -6,7 +6,7 @@ The Request Management Tool (RMT) container serves the Digital Accessibility and
 
 The `publish-container` workflow resolves the latest successful `Build DAID static artifact` workflow run from the DAID repository's `main` branch. It downloads only the `daid-site` Actions artifact, validates it, and copies its contents to `/var/www/html/daid/` in the RMT image. The final image contains static files only and does not require Node.js to serve DAID.
 
-Because `aaact-aatia/daid-anci` is public, the workflow uses its automatic `github.token` to perform the cross-repository Actions API and artifact download. No personal access token or additional repository secret is required. The integration still avoids depending on the repository's GitHub Pages artifact.
+The workflow requires a `DAID_ARTIFACT_TOKEN` Actions secret. Although `aaact-aatia/daid-anci` is public, GitHub scopes the automatic `github.token` to the RMT repository. The dedicated token must have `actions:read` access to the DAID repository because downloading an artifact archive is an authenticated Actions operation. The integration still avoids depending on the repository's GitHub Pages artifact.
 
 ## Local development
 
@@ -47,7 +47,7 @@ Le conteneur de l'outil de gestion des demandes (RMT) sert le site Web d'accessi
 
 Le flux de travail `publish-container` repère la plus récente exécution réussie du flux `Build DAID static artifact` dans la branche `main` du dépôt ANCI. Il télécharge uniquement l'artefact Actions nommé `daid-site`, le valide, puis copie son contenu dans `/var/www/html/daid/` de l'image RMT. L'image finale contient seulement des fichiers statiques et n'exige pas Node.js pour servir ANCI.
 
-Comme le dépôt `aaact-aatia/daid-anci` est public, le flux de travail utilise son jeton automatique `github.token` pour effectuer les appels Actions et télécharger l'artefact entre dépôts. Aucun jeton d'accès personnel ni secret de dépôt supplémentaire n'est requis. L'intégration évite toujours toute dépendance à l'artefact GitHub Pages du dépôt.
+Le flux de travail exige le secret Actions `DAID_ARTIFACT_TOKEN`. Même si le dépôt `aaact-aatia/daid-anci` est public, GitHub limite le jeton automatique `github.token` au dépôt RMT. Le jeton dédié doit disposer de l'accès `actions:read` au dépôt ANCI, car le téléchargement d'une archive d'artefact est une opération Actions authentifiée. L'intégration évite toujours toute dépendance à l'artefact GitHub Pages du dépôt.
 
 ## Développement local
 
