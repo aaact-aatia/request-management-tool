@@ -9,7 +9,6 @@ services:
         condition: service_healthy
     volumes:
       - ./app:/var/www/html
-      - ./daid-site:/var/www/html/daid:ro
       - ./database:/var/www/database
       - ./docs:/var/www/docs:ro
       - ./scripts:/var/www/scripts

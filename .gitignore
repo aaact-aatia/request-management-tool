@@ -103,10 +103,6 @@ app/libs/
 # Let's Encrypt challenge files
 app/.well-known/acme-challenge/
 
-# Downloaded DAID static artifact
-/daid-site/*
-!/daid-site/.gitkeep
-
 # Composer artifacts (exclude from Git, handled by Docker)
 app/composer.lock
 
