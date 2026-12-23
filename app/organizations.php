@@ -156,7 +156,11 @@ include 'includes/template/header.php';
         <section class="alert alert-success">
             <h2><?= htmlspecialchars($langFile['success_heading']) ?></h2>
             <p><?= htmlspecialchars($status === 'import_success'
-                ? sprintf($langFile['admin_csv_import_success'], (int) ($_GET['count'] ?? 0))
+                ? sprintf(
+                    $langFile['admin_csv_import_success'],
+                    (int) ($_GET['count'] ?? 0),
+                    (int) ($_GET['skipped'] ?? 0)
+                )
                 : $langFile['organizations_success']) ?></p>
         </section>
     <?php elseif ($status === 'import_partial'): ?>
@@ -165,7 +169,8 @@ include 'includes/template/header.php';
             <p><?= htmlspecialchars(sprintf(
                 $langFile['admin_csv_import_partial'],
                 (int) ($_GET['ok'] ?? 0),
-                (int) ($_GET['fail'] ?? 0)
+                (int) ($_GET['fail'] ?? 0),
+                (int) ($_GET['skipped'] ?? 0)
             )) ?></p>
         </section>
     <?php elseif (in_array($status, ['failed', 'invalid_request', 'import_failed', 'header_mismatch', 'no_file', 'invalid_table'], true)): ?>
