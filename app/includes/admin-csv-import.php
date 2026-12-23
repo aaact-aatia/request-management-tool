@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Get referrer page (the page the user was importing from)
 $referrer = isset($_POST['referrer']) ? (string) $_POST['referrer'] : app_path('/openrequest.php');
 // Validate referrer is from our app (basic safety check)
-if (!app_is_local_url($referrer) || !preg_match('#^/[a-z0-9/_\-.]+\.php(?:[?#].*)?$#i', $referrer)) {
+if (!app_is_local_url($referrer) || !preg_match('~^/[a-z0-9/_\-.]+\.php(?:[?\#].*)?$~i', $referrer)) {
 	$referrer = app_path('/openrequest.php');
 } elseif (app_base_path() !== '' && !str_starts_with($referrer, app_base_path() . '/')) {
 	$referrer = app_path($referrer);
@@ -50,6 +50,12 @@ if ($handle === false) {
 
 $columns = $csvTables[$table]['columns'];
 
+// Consume the UTF-8 BOM before CSV parsing so quoted first fields are recognized.
+$possibleBom = fread($handle, 3);
+if ($possibleBom !== chr(0xEF) . chr(0xBB) . chr(0xBF)) {
+	rewind($handle);
+}
+
 // Ensure import expects headers compatible with the live schema.
 // Some environments may still have legacy NOT NULL columns.
 $schemaColumns = [];
@@ -74,6 +80,9 @@ if ($columnsResult) {
 		}
 
 		if ($isRequired && !in_array($field, $columns, true)) {
+			if ($table === 'tblusers' && $field === 'password') {
+				continue;
+			}
 			$requiredExtraColumns[] = $field;
 		}
 	}
@@ -98,7 +107,7 @@ if (!empty($requiredExtraColumns)) {
 
 // Skip comment rows and UTF-8 BOM
 $header = null;
-while (($header = fgetcsv($handle)) !== false) {
+while (($header = fgetcsv($handle, 0, ',', '"', '')) !== false) {
 	if (!empty($header)) {
 		// Trim and remove UTF-8 BOM from first cell
 		$firstCell = trim((string)($header[0] ?? ''));
@@ -128,6 +137,7 @@ if ($header === false) {
 }
 
 $header = array_map('trim', $header);
+$headerIndexes = array_flip($header);
 
 $forbiddenColumns = $csvTables[$table]['forbidden_columns'] ?? [];
 if (!empty(array_intersect($forbiddenColumns, $header))) {
@@ -137,8 +147,11 @@ if (!empty(array_intersect($forbiddenColumns, $header))) {
 	exit();
 }
 
-// Check that all required columns are present (allow extra descriptive columns)
-$missingColumns = array_diff($columns, $header);
+// IDs are optional during import; omitting one lets MySQL auto-assign it.
+$requiredColumns = array_values(array_filter($columns, function (string $column): bool {
+	return $column !== 'id';
+}));
+$missingColumns = array_diff($requiredColumns, $header);
 if (!empty($missingColumns)) {
 	fclose($handle);
 	$sep = (strpos($referrer, '?') === false) ? '?' : '&';
@@ -148,9 +161,10 @@ if (!empty($missingColumns)) {
 
 $okCount = 0;
 $failCount = 0;
+$skipCount = 0;
 $errorDetails = [];
 
-while (($row = fgetcsv($handle)) !== false) {
+while (($row = fgetcsv($handle, 0, ',', '"', '')) !== false) {
 	// Skip empty rows and comment rows
 	if (count($row) === 1 && trim((string)$row[0]) === '') {
 		continue;
@@ -159,20 +173,21 @@ while (($row = fgetcsv($handle)) !== false) {
 		continue;
 	}
 	
-	// Allow rows with extra columns (descriptive columns), but require at least the required columns
-	if (count($row) < count($columns)) {
+	// Allow rows with extra columns, while permitting the optional ID column to be omitted.
+	if (count($row) < count($requiredColumns)) {
 		$failCount++;
-		$errorDetails[] = "Row has " . count($row) . " columns, expected at least " . count($columns);
+		$errorDetails[] = "Row has " . count($row) . " columns, expected at least " . count($requiredColumns);
 		continue;
 	}
 
-	// Extract only the required columns from the row
-	$rowValues = array_slice($row, 0, count($columns));
-	$assoc = array_combine($columns, $rowValues);
-	if ($assoc === false) {
-		$failCount++;
-		$errorDetails[] = "Failed to combine columns with values";
-		continue;
+	// Match values by header name so columns may be reordered.
+	$assoc = [];
+	foreach ($columns as $column) {
+		if (!array_key_exists($column, $headerIndexes)) {
+			$assoc[$column] = '';
+			continue;
+		}
+		$assoc[$column] = $row[$headerIndexes[$column]] ?? '';
 	}
 
 	if ($table === 'tblusers') {
@@ -211,6 +226,10 @@ while (($row = fgetcsv($handle)) !== false) {
 	$idValue = ($idRaw !== '' && ctype_digit($idRaw)) ? (int)$idRaw : null;
 
 	$insertColumnList = $columns;
+	if ($table === 'tblusers') {
+		$insertColumnList[] = 'password';
+		$assoc['password'] = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
+	}
 	if ($table === 'tblteams') {
 		if (isset($requiredNoDefaultColumns['contactname']) && !in_array('contactname', $insertColumnList, true)) {
 			$insertColumnList[] = 'contactname';
@@ -222,7 +241,6 @@ while (($row = fgetcsv($handle)) !== false) {
 
 	$insertColumns = [];
 	$insertValues = [];
-	$updateParts = [];
 	$missingRequiredColumn = null;
 
 	foreach ($insertColumnList as $column) {
@@ -247,9 +265,6 @@ while (($row = fgetcsv($handle)) !== false) {
 			$insertValues[] = "'" . mysqli_real_escape_string($link, $value) . "'";
 		}
 
-		if ($column !== 'id') {
-			$updateParts[] = "`$column` = VALUES(`$column`)";
-		}
 	}
 
 	if ($missingRequiredColumn !== null) {
@@ -264,14 +279,16 @@ while (($row = fgetcsv($handle)) !== false) {
 		continue;
 	}
 
-	$sql = "INSERT INTO `$table` (" . implode(', ', $insertColumns) . ") VALUES (" . implode(', ', $insertValues) . ")";
-	if ($idValue !== null && !empty($updateParts)) {
-		$sql .= " ON DUPLICATE KEY UPDATE " . implode(', ', $updateParts);
-	}
+	$sql = "INSERT IGNORE INTO `$table` (" . implode(', ', $insertColumns) . ") VALUES (" . implode(', ', $insertValues) . ")";
 
 	try {
 		if (mysqli_query($link, $sql)) {
-			$okCount++;
+			$affectedRows = mysqli_affected_rows($link);
+			if ($affectedRows > 0) {
+				$okCount++;
+			} else {
+				$skipCount++;
+			}
 		} else {
 			$failCount++;
 			$errorDetails[] = "SQL Error: " . mysqli_error($link);
@@ -288,12 +305,17 @@ mysqli_close($link);
 $sep = (strpos($referrer, '?') === false) ? '?' : '&';
 
 if ($okCount > 0 && $failCount === 0) {
-	header("location:$referrer{$sep}lang=" . urlencode($lang) . "&status=import_success&count=$okCount");
+	header("location:$referrer{$sep}lang=" . urlencode($lang) . "&status=import_success&count=$okCount&skipped=$skipCount");
 	exit();
 }
 
 if ($okCount > 0 && $failCount > 0) {
-	header("location:$referrer{$sep}lang=" . urlencode($lang) . "&status=import_partial&ok=$okCount&fail=$failCount");
+	header("location:$referrer{$sep}lang=" . urlencode($lang) . "&status=import_partial&ok=$okCount&fail=$failCount&skipped=$skipCount");
+	exit();
+}
+
+if ($skipCount > 0 && $failCount === 0) {
+	header("location:$referrer{$sep}lang=" . urlencode($lang) . "&status=import_success&count=0&skipped=$skipCount");
 	exit();
 }
 

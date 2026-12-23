@@ -45,6 +45,11 @@ if ($columnsResult) {
 			&& !$isAutoIncrement;
 
 		if ($isRequired && !in_array($field, $columns, true)) {
+			// Passwords must never be exported. User imports generate a new random
+			// password hash for newly created accounts.
+			if ($table === 'tblusers' && $field === 'password') {
+				continue;
+			}
 			$requiredExtraColumns[] = $field;
 		}
 	}
@@ -89,8 +94,8 @@ $output = fopen('php://output', 'w');
 fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
 // Add reference legend comment rows at the top
-fputcsv($output, ['# RMT Export Reference Legend']);
-fputcsv($output, ['# ID values and their meanings:']);
+fputcsv($output, ['# RMT Export Reference Legend'], ',', '"', '');
+fputcsv($output, ['# ID values and their meanings:'], ',', '"', '');
 
 // Table-specific legends
 $legends = [
@@ -136,48 +141,48 @@ $legends = [
 
 if (isset($legends[$table])) {
 	foreach ($legends[$table] as $legend) {
-		fputcsv($output, [$legend]);
+		fputcsv($output, [$legend], ',', '"', '');
 	}
 }
 
 // Add reference lists for foreign key IDs
 if ($table === 'tblusers') {
-	fputcsv($output, ['']);  // Empty line
-	fputcsv($output, ['# Manager ID Reference:']);
+	fputcsv($output, [''], ',', '"', '');  // Empty line
+	fputcsv($output, ['# Manager ID Reference:'], ',', '"', '');
 	$managerSql = "SELECT id, CONCAT(firstname, ' ', lastname) as name FROM tblusers WHERE atype = 3 ORDER BY lastname, firstname";
 	$managerResult = mysqli_query($link, $managerSql);
 	if ($managerResult) {
 		while ($mgr = mysqli_fetch_assoc($managerResult)) {
-			fputcsv($output, ['# ' . $mgr['id'] . ' = ' . $mgr['name']]);
+			fputcsv($output, ['# ' . $mgr['id'] . ' = ' . $mgr['name']], ',', '"', '');
 		}
 	}
-	fputcsv($output, ['']);  // Empty line
-	fputcsv($output, ['# Team ID Reference (use comma-separated IDs in team column):']);
+	fputcsv($output, [''], ',', '"', '');  // Empty line
+	fputcsv($output, ['# Team ID Reference (use comma-separated IDs in team column):'], ',', '"', '');
 	$teamSql = "SELECT id, nameen FROM tblteams ORDER BY nameen";
 	$teamResult = mysqli_query($link, $teamSql);
 	if ($teamResult) {
 		while ($team = mysqli_fetch_assoc($teamResult)) {
-			fputcsv($output, ['# ' . $team['id'] . ' = ' . $team['nameen']]);
+			fputcsv($output, ['# ' . $team['id'] . ' = ' . $team['nameen']], ',', '"', '');
 		}
 	}
 }
 
 if ($table === 'tblteams') {
-	fputcsv($output, ['']);  // Empty line
-	fputcsv($output, ['# Team Lead ID Reference:']);
+	fputcsv($output, [''], ',', '"', '');  // Empty line
+	fputcsv($output, ['# Team Lead ID Reference:'], ',', '"', '');
 	$leadSql = "SELECT id, CONCAT(firstname, ' ', lastname) as name FROM tblusers WHERE atype = 4 ORDER BY lastname, firstname";
 	$leadResult = mysqli_query($link, $leadSql);
 	if ($leadResult) {
 		while ($lead = mysqli_fetch_assoc($leadResult)) {
-			fputcsv($output, ['# ' . $lead['id'] . ' = ' . $lead['name']]);
+			fputcsv($output, ['# ' . $lead['id'] . ' = ' . $lead['name']], ',', '"', '');
 		}
 	}
 }
 
-fputcsv($output, ['']);  // Empty line for readability
+fputcsv($output, [''], ',', '"', '');  // Empty line for readability
 
 // Output column headers
-fputcsv($output, $columns);
+fputcsv($output, $columns, ',', '"', '');
 
 // Output data rows
 while ($row = mysqli_fetch_assoc($result)) {
@@ -185,7 +190,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 	foreach ($columns as $column) {
 		$line[] = $row[$column];
 	}
-	fputcsv($output, $line);
+	fputcsv($output, $line, ',', '"', '');
 }
 
 fclose($output);
