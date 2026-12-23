@@ -11,6 +11,7 @@
 
 // Grab MySQL connection
 require('../sql.php');
+require_once('csrf.php');
 
 // Verify user is logged in and has superuser permissions
 if (!isset($_SESSION['pid']) || !rmt_is_superadmin_identity()) {
@@ -21,6 +22,11 @@ if (!isset($_SESSION['pid']) || !rmt_is_superadmin_identity()) {
 
 // Get language
 $lang_code = $_SESSION['lang'] ?? 'en';
+
+if (!rmt_csrf_token_is_valid('account-type-switch', (string) ($_POST['csrf_token'] ?? ''))) {
+    http_response_code(403);
+    exit('Invalid request token.');
+}
 
 // Handle reset to superadmin's actual role
 if (isset($_POST['reset_atype'])) {
@@ -36,6 +42,11 @@ if (isset($_POST['reset_atype'])) {
 
 // Handle account type switch
 if (isset($_POST['test_atype'])) {
+    if (!rmt_can_test_account_types()) {
+        http_response_code(403);
+        exit('Account type testing is unavailable in this environment.');
+    }
+
     $newAtype = mysqli_real_escape_string($link, $_POST['test_atype']);
     $testTeamId = mysqli_real_escape_string($link, $_POST['test_team_id'] ?? '');
     $testEmployeeId = mysqli_real_escape_string($link, $_POST['test_employee_id'] ?? '');
