@@ -91,7 +91,8 @@ $translations = [
 
 // Store language code
 $lang = $_SESSION['lang'];
-$t = $translations[$lang];
+$sharedTranslations = require("lang/{$lang}.php");
+$t = array_merge($sharedTranslations, $translations[$lang]);
 
 // Handle status messages
 $statusMessage = '';
