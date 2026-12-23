@@ -20,7 +20,7 @@ class HelpersTest extends TestCase
             'pid' => 1
         ];
 
-        foreach (['GCNOTIFY_CURL_CONNECT_TIMEOUT', 'GCNOTIFY_CURL_TIMEOUT', 'APP_BASE_PATH', 'APP_BASE_URL'] as $timeoutKey) {
+        foreach (['GCNOTIFY_CURL_CONNECT_TIMEOUT', 'GCNOTIFY_CURL_TIMEOUT', 'APP_BASE_PATH', 'APP_BASE_URL', 'APP_ENV'] as $timeoutKey) {
             putenv($timeoutKey);
             unset($_SERVER[$timeoutKey], $_ENV[$timeoutKey]);
         }
@@ -137,6 +137,20 @@ class HelpersTest extends TestCase
 
         $this->assertTrue(rmt_has_superadmin_access());
         $this->assertTrue(rmt_has_admin_access());
+    }
+
+    public function testAccountTypeTestingIsAvailableOnlyOutsideProduction(): void
+    {
+        $_SESSION['is_superuser'] = 1;
+
+        putenv('APP_ENV=production');
+        $this->assertFalse(rmt_can_test_account_types());
+
+        putenv('APP_ENV=development');
+        $this->assertTrue(rmt_can_test_account_types());
+
+        $_SESSION['is_superuser'] = 0;
+        $this->assertFalse(rmt_can_test_account_types());
     }
 
     public function testIsAdmin()
