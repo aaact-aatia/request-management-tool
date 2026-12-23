@@ -54,7 +54,7 @@ $csrfToken = rmt_csrf_token('organizations');
     </header>
     <div class="modal-body">
         <p><?= htmlspecialchars($confirmMessage) ?></p>
-        <form method="post" action="/organizations.php?lang=<?= htmlspecialchars($lang) ?>">
+        <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/organizations.php?lang=<?= htmlspecialchars($lang) ?>">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
             <input type="hidden" name="organization_action" value="set_status">
             <input type="hidden" name="organization_id" value="<?= (int) $organization['id'] ?>">

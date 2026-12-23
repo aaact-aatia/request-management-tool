@@ -13,6 +13,9 @@ return [
     // Page metadata
     'page_title' => 'Nouvelle demande - Outil de gestion des demandes - Bureau de l\'accessibilité de la TI',
     'page_description' => '',
+    'home_page_title' => 'Outil de gestion des demandes',
+    'home_page_description' => 'Utilisez l’Outil de gestion des demandes pour soumettre et suivre des demandes de services d’accessibilité, de mesures d’adaptation et de technologie adaptée.',
+    'home_request_link' => 'Soumettre une demande',
 
     // Page 404 (error-page.php)
     'error404_page_title' => 'Page non trouvée',

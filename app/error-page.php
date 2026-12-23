@@ -4,6 +4,7 @@
  */
 
 require('includes/httpscheck.php');
+require_once __DIR__ . '/env.php';
 
 http_response_code(404);
 ?>
@@ -43,7 +44,7 @@ http_response_code(404);
                     <p><span class="label label-danger">Error 404</span></p>
                     <p class="hidden-xl hidden-md hidden-lg"><a href="#fr">Aller à la version française</a></p>
                     <p>The page you are looking for may have been moved or deleted. Check that the web address (URL) is spelled correctly. Do not include special characters or spaces in the URL.</p>
-                    <p><a href="/openrequest.php?lang=en">Request Management Tool (RMT)</a></p>
+                    <p><a href="<?= htmlspecialchars(app_path('')) ?>/openrequest.php?lang=en">Request Management Tool (RMT)</a></p>
                 </div>
 
                 <div class="col-md-6 col-sm-12" id="fr" lang="fr">
@@ -51,7 +52,7 @@ http_response_code(404);
                     <p><span class="label label-danger">Erreur 404</span></p>
                     <p class="hidden-xl hidden-md hidden-lg"><a href="#en">Go to the English version</a></p>
                     <p>La page que vous souhaitez consulter a peut-être été déplacée ou supprimée. Assurez-vous que l'adresse Web (URL) est exacte. N'incluez pas de caractères spéciaux ni d'espaces dans l'URL.</p>
-                    <p><a href="/openrequest.php?lang=fr">Outil de gestion des demandes (OGD)</a></p>
+                    <p><a href="<?= htmlspecialchars(app_path('')) ?>/openrequest.php?lang=fr">Outil de gestion des demandes (OGD)</a></p>
                 </div>
             </div>
         </main>

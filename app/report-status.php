@@ -33,7 +33,7 @@ require('includes/helpers.php');
 require('includes/loggedincheck.php');
 
 if (!canViewReports()) {
-	header("location:/openrequest.php?lang=" . $_SESSION['lang'] . "&status=accessdenied");
+	header("Location: " . app_path("/openrequest.php?lang=") . $_SESSION['lang'] . "&status=accessdenied");
 	exit();
 }
 
@@ -94,14 +94,14 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	
 	// Double check if someone got here without posting the form
 	if ($sdate=="" || $edate=="") {
-		header("location:/reports.php?lang=" . $_SESSION['lang'] . "&status=statuserror"); 
+		header("Location: " . app_path("/reports.php?lang=") . $_SESSION['lang'] . "&status=statuserror");
 		exit();
 	}
 }
 
 // Double check if someone got here without posting the form
 if ($sdate=="" || $edate=="") {
-	header("location:/reports.php?lang=" . $_SESSION['lang'] . "&status=statuserror"); 
+	header("Location: " . app_path("/reports.php?lang=") . $_SESSION['lang'] . "&status=statuserror");
 	exit();
 }
 
@@ -293,7 +293,7 @@ echo '</tbody></table>';
 //     . number_format($overallAverages["avgOverallDaysPerRequest"], 2)
 //     . ' days (from ' . $overallAverages["totalRequests"] . ' requests).</div>';
 ?>
-<script src="/public/js/report-status.js"></script>
+<script src="<?= htmlspecialchars(app_path('')) ?>/public/js/report-status.js"></script>
 			<?php
 			// Display only if cSearch is false
 			if ($cSearch==false) {

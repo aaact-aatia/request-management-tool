@@ -10,7 +10,7 @@ $lang = detectLanguage();
 $isFrench = ($lang === 'fr');
 
 if (!rmt_has_admin_access()) {
-    header("location:/settings.php?lang={$lang}&status=forbidden");
+    header("Location: " . app_path("/settings.php?lang={$lang}&status=forbidden"));
     exit();
 }
 
@@ -235,7 +235,7 @@ include '../includes/template/head.php';
 
     <p><?php echo htmlspecialchars($pageDescription); ?></p>
 
-    <form class="well" method="get" action="/templates/notification-generic.php">
+    <form class="well" method="get" action="<?= htmlspecialchars(app_path('')) ?>/templates/notification-generic.php">
         <input type="hidden" name="lang" value="<?php echo htmlspecialchars($lang); ?>">
         <div class="form-group">
             <label for="message" class="field-name"><?php echo $isFrench ? 'Message à prévisualiser' : 'Message to preview'; ?></label>
@@ -265,7 +265,7 @@ include '../includes/template/head.php';
         <?php echo $isFrench
             ? 'Cet apercu reflete le modele reellement configure pour l equipe selectionnee (ou le modele global par defaut). '
             : 'This preview reflects the actual configured template for the selected team (or the app-wide default). '; ?>
-        <a href="/notification-templates.php?lang=<?php echo urlencode($lang); ?>&team_id=<?php echo $selectedPreviewTeamId; ?>"><?php echo $isFrench ? 'Modifier ce modele' : 'Edit this template'; ?></a>
+        <a href="<?= htmlspecialchars(app_path('')) ?>/notification-templates.php?lang=<?php echo urlencode($lang); ?>&team_id=<?php echo $selectedPreviewTeamId; ?>"><?php echo $isFrench ? 'Modifier ce modele' : 'Edit this template'; ?></a>
     </p>
     <?php else: ?>
     <p class="alert alert-info">

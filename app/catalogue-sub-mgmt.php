@@ -28,7 +28,7 @@ require('includes/loggedincheck.php');
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
 	$redirectPage = ($_SESSION['lang'] === 'fr') ? 'openrequest-fr.php' : 'openrequest-en.php';
-	header("location:/{$redirectPage}?status=accessdenied"); 
+	header("Location: " . app_path("/{$redirectPage}?status=accessdenied"));
 	exit();
 }
 
@@ -146,7 +146,7 @@ include 'includes/template/header.php';
 			<p><strong><?= htmlspecialchars($langFile['catalogue_sub_mgmt_no_subservices']) ?></strong></p>
 			<?php } ?>
 			
-			<div class="mrgn-tp-md"><a class="btn btn-primary" href="/catalogue-mgmt.php?id=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['catalogue_sub_mgmt_back_service']) ?></a> <a class="btn btn-primary" href="/catalogue.php?lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['catalogue_sub_mgmt_back_catalogue']) ?></a></div>
+			<div class="mrgn-tp-md"><a class="btn btn-primary" href="<?= htmlspecialchars(app_path('')) ?>/catalogue-mgmt.php?id=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['catalogue_sub_mgmt_back_service']) ?></a> <a class="btn btn-primary" href="<?= htmlspecialchars(app_path('')) ?>/catalogue.php?lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['catalogue_sub_mgmt_back_catalogue']) ?></a></div>
 			
 <?php include 'includes/template/page-details.php'; ?>
 		</main>

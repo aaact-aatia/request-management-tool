@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 		<h2 class="modal-title"><?= $t['heading'] ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/edit-holiday.php?id=<?= $id ?>&lang=<?= $lang ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/edit-holiday.php?id=<?= $id ?>&lang=<?= $lang ?>">
 			<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 			<div class="form-group">
 				<label for="holiday_date"><?= $t['holiday_date'] ?> <strong class="required">(<?= $t['required'] ?>)</strong></label>

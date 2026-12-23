@@ -100,9 +100,10 @@ if (session_status() === PHP_SESSION_NONE) {
     $sessionLifetime = (int) app_env('SESSION_LIFETIME', '86400');
 
     ini_set('session.gc_maxlifetime', (string) $sessionLifetime);
+    $sessionCookiePath = app_base_path() !== '' ? app_base_path() . '/' : '/';
     session_set_cookie_params([
         'lifetime' => $sessionLifetime,
-        'path' => '/',
+        'path' => $sessionCookiePath,
         'domain' => '',
         'secure' => app_is_production(),
         'httponly' => true,

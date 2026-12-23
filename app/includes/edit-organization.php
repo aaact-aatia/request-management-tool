@@ -46,7 +46,7 @@ $selectedStatus = (int) $organization['status'];
         <h2 class="modal-title"><?= htmlspecialchars($langFile['organizations_edit_heading']) ?></h2>
     </header>
     <div class="modal-body">
-        <form method="post" action="/organizations.php?lang=<?= htmlspecialchars($lang) ?>">
+        <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/organizations.php?lang=<?= htmlspecialchars($lang) ?>">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
             <input type="hidden" name="organization_action" value="save">
             <input type="hidden" name="organization_id" value="<?= (int) $organization['id'] ?>">

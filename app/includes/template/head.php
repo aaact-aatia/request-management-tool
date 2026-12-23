@@ -23,6 +23,7 @@ if (!in_array($langCode, ['en', 'fr'], true)) {
 $htmlLang = htmlspecialchars($langCode, ENT_QUOTES, 'UTF-8');
 $pageDescription = $pageDescription ?? '';
 $otherLang = $langCode === 'en' ? 'fr' : 'en';
+$alternateUrl = function_exists('get_language_toggle_url') ? get_language_toggle_url() : null;
 
 // Build full page title: "Page Title - App Name - Organization"
 $appName = $config['app']['name'][$langCode];
@@ -55,14 +56,17 @@ $fullPageTitle = $pageTitle . ' - ' . $appName . ' - ' . $orgName;
 		<title><?= htmlspecialchars($fullPageTitle) ?></title>
 		<meta content="width=device-width,initial-scale=1" name="viewport">
 		<meta name="description" content="<?= htmlspecialchars($pageDescription) ?>">
+		<script>window.RMT_BASE_PATH = <?= json_encode(app_base_path(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 
-		<link rel="alternate" hreflang="<?= $otherLang ?>" href="" />
+		<?php if ($alternateUrl !== null): ?>
+		<link rel="alternate" hreflang="<?= $otherLang ?>" href="<?= htmlspecialchars($alternateUrl, ENT_QUOTES, 'UTF-8') ?>" />
+		<?php endif; ?>
 		
 		<!-- WET4 Stylesheets -->
 		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous"/>
 		<link rel="stylesheet" href="https://www.canada.ca/etc/designs/canada/wet-boew/css/wet-boew.min.css"/>
 		<link rel="stylesheet" href="https://www.canada.ca/etc/designs/canada/wet-boew/css/theme.min.css"/>
-		<link rel="stylesheet" href="/includes/template/app.css">
+		<link rel="stylesheet" href="<?= htmlspecialchars(app_path('')) ?>/includes/template/app.css">
 
 		<style>
 			.wb-eqht-grd .panel.hght-inhrt {

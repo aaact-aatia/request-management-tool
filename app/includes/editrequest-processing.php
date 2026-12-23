@@ -34,7 +34,7 @@ $currentRequest = $currentRequestResult ? mysqli_fetch_assoc($currentRequestResu
 
 if (!$currentRequest) {
     $langCode = $_SESSION['lang'] ?? 'en';
-    header("location:/editrequest.php?lang=$langCode&id=$requestuid&status=failed&focus=update");
+    header("Location: " . app_path("/editrequest.php?lang=$langCode&id=$requestuid&status=failed&focus=update"));
     exit();
 }
 
@@ -48,7 +48,7 @@ if ($isTeamLeadAccount && !$isAdministrativeAccess) {
     );
 
     if ($requestContactId <= 0 || !in_array((string)$requestContactId, $teamIds, true)) {
-        header("location:/requests.php?lang=$lang&status=accessdenied");
+        header("Location: " . app_path("/requests.php?lang=$lang&status=accessdenied"));
         exit();
     }
 }
@@ -56,7 +56,7 @@ if ($isTeamLeadAccount && !$isAdministrativeAccess) {
 if ($isEmployeeAccount && !$isAdministrativeAccess) {
     $effectiveEmployeeId = getEffectiveEmployeeUserId($link);
     if ((int)($currentRequest['workerid'] ?? 0) !== $effectiveEmployeeId) {
-        header("location:/requests.php?lang=$lang&status=accessdenied");
+        header("Location: " . app_path("/requests.php?lang=$lang&status=accessdenied"));
         exit();
     }
 }
@@ -372,14 +372,14 @@ if (isset($_FILES['fileToUpload'])) {
             ? 'Veuillez choisir au moins un fichier a televerser.'
             : 'Please choose at least one file to upload.';
         $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
-        header("location: /editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload");
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
     }
 
     if (!empty($validatedUploads['errors'])) {
         $_SESSION['upload_error_message'] = implode(' ', $validatedUploads['errors']);
         $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
-        header("location: /editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload");
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
     }
 
@@ -415,7 +415,7 @@ if ($formAction === 'upload_files') {
             ? 'Veuillez choisir au moins un fichier a televerser.'
             : 'Please choose at least one file to upload.';
         $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
-        header("location:/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload");
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
     }
 
@@ -434,21 +434,21 @@ if ($formAction === 'upload_files') {
     }
 
     $_SESSION['edit_section_status'] = ['status' => 'uploadsuccess', 'focus' => 'upload'];
-    header("location:/editrequest.php?lang=$lang&id=$requestuid&status=uploadsuccess&focus=upload");
+    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadsuccess&focus=upload"));
     exit();
 }
 
 if ($formAction === 'add_log') {
     if (!$canEditCommunicationLogs) {
         $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
-        header("location:/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications");
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
         exit();
     }
 
     $adminnotesTrimmed = trim((string) $adminnotes);
     if ($adminnotesTrimmed === '') {
         $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
-        header("location:/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications");
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
         exit();
     }
 
@@ -470,7 +470,7 @@ if ($formAction === 'add_log') {
     }
 
     $_SESSION['edit_section_status'] = ['status' => 'logsuccess', 'focus' => 'log'];
-    header("location:/editrequest.php?lang=$lang&id=$requestuid&status=logsuccess&focus=log#communications");
+    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logsuccess&focus=log#communications"));
     exit();
 }
 
@@ -635,7 +635,7 @@ if (empty($requestid) || empty($requesttitle) || empty($datereceived) ||
     ($formAction === 'update_request' && $canEditRequestSubject
         && (empty($requestSubject) || $requestSubjectLength > 500)) ||
     empty($statusid) || empty($catalogueid)) {
-    header("location: /editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update");
+    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update"));
     exit();
 }
 
@@ -852,7 +852,7 @@ if (!empty($firstsprintenddate)) {
 $sql .= " WHERE id='$requestuid'";
 $updateSucceeded = mysqli_query($link, $sql);
 if (!$updateSucceeded) {
-    header("location: /editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update");
+    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update"));
     exit();
 }
 
@@ -1165,16 +1165,16 @@ if ($requestFieldHistoryEnabled && !empty($generalRequestChanges)) {
 // Redirect on success.
 // When a request is newly resolved, send staff directly to manual survey links.
 if (!$isCurrentResolved && $isTargetResolved) {
-    header("location:/client-survey-link.php?lang=$lang&erid=$redirectid");
+    header("Location: " . app_path("/client-survey-link.php?lang=$lang&erid=$redirectid"));
     exit();
 }
 
 if ($communicationLogAdded) {
     $_SESSION['edit_section_status'] = ['status' => 'logsuccess', 'focus' => 'log'];
-    header("location:/editrequest.php?lang=$lang&id=$requestuid&status=logsuccess&focus=log#communications");
+    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logsuccess&focus=log#communications"));
     exit();
 }
 
-header("location:/editrequest.php?lang=$lang&id=$requestuid&status=success&focus=update");
+header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=success&focus=update"));
 exit();
 ?>

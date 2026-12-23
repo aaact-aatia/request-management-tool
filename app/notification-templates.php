@@ -32,7 +32,7 @@ $nameField = $isFrench ? 'namefr' : 'nameen';
 
 $manageableTeams = rmt_notification_manageable_teams($link);
 if (empty($manageableTeams)) {
-    header("location:/settings.php?lang={$lang}&status=forbidden");
+    header("Location: " . app_path("/settings.php?lang={$lang}&status=forbidden"));
     exit();
 }
 
@@ -44,13 +44,13 @@ if (!in_array($selectedTeamId, $manageableTeamIds, true)) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_action'] ?? '') === 'save_notification_settings') {
     if (!rmt_csrf_token_is_valid('notification-templates', (string) ($_POST['csrf_token'] ?? ''))) {
-        header("location:/notification-templates.php?lang={$lang}&status=failed");
+        header("Location: " . app_path("/notification-templates.php?lang={$lang}&status=failed"));
         exit();
     }
 
     $postedTeamId = (int) ($_POST['team_id'] ?? 0);
     if ($postedTeamId <= RMT_NOTIFICATION_GLOBAL_TEAM_ID || !in_array($postedTeamId, $manageableTeamIds, true) || !rmt_notification_user_can_manage_team($link, $postedTeamId)) {
-        header("location:/notification-templates.php?lang={$lang}&status=failed");
+        header("Location: " . app_path("/notification-templates.php?lang={$lang}&status=failed"));
         exit();
     }
 
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_action'] ?? '') === '
         }
     }
 
-    header("location:/notification-templates.php?lang={$lang}&team_id={$postedTeamId}&status=settings_saved");
+    header("Location: " . app_path("/notification-templates.php?lang={$lang}&team_id={$postedTeamId}&status=settings_saved"));
     exit();
 }
 
@@ -145,7 +145,7 @@ include 'includes/template/head.php';
             </section>
             <?php } ?>
 
-            <form method="get" action="/notification-templates.php" class="form-inline mrgn-bttm-md">
+            <form method="get" action="<?= htmlspecialchars(app_path('')) ?>/notification-templates.php" class="form-inline mrgn-bttm-md">
                 <input type="hidden" name="lang" value="<?= htmlspecialchars($lang) ?>">
                 <div class="form-group">
                     <label for="team_id"><span class="field-name"><?= htmlspecialchars($t['notification_templates_team_label']) ?></span></label>
@@ -177,7 +177,7 @@ include 'includes/template/head.php';
             <section aria-labelledby="notification-settings-heading" class="mrgn-bttm-lg">
                 <h2 id="notification-settings-heading"><?= htmlspecialchars($t['notification_settings_heading']) ?></h2>
                 <p><?= htmlspecialchars($t['notification_settings_intro']) ?></p>
-                <form method="post" action="/notification-templates.php">
+                <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/notification-templates.php">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="form_action" value="save_notification_settings">
                     <input type="hidden" name="team_id" value="<?= $selectedTeamId ?>">
@@ -252,7 +252,7 @@ include 'includes/template/head.php';
                                 <p><strong><?= htmlspecialchars($t['notification_templates_lang_fr']) ?></strong><br><?= htmlspecialchars($languageSummaries['fr']) ?></p>
                             </div>
                             <footer class="panel-footer">
-                            <a class="btn btn-primary btn-block" href="/notification-template-edit.php?team_id=<?= $selectedTeamId ?>&service_id=<?= $scopeServiceId ?>&subservice_id=<?= $scopeSubserviceId ?>&audience=<?= urlencode($audience) ?>&event=<?= urlencode($event) ?>&lang=<?= htmlspecialchars($lang) ?>">
+                            <a class="btn btn-primary btn-block" href="<?= htmlspecialchars(app_path('')) ?>/notification-template-edit.php?team_id=<?= $selectedTeamId ?>&service_id=<?= $scopeServiceId ?>&subservice_id=<?= $scopeSubserviceId ?>&audience=<?= urlencode($audience) ?>&event=<?= urlencode($event) ?>&lang=<?= htmlspecialchars($lang) ?>">
                                 <?= htmlspecialchars($t['notification_templates_edit']) ?><span class="wb-inv"> <?= htmlspecialchars($eventLabel) ?></span>
                             </a>
                             <a class="wb-lbx lbx-modal btn btn-default btn-block" href="includes/notification-template-preview-dialog.php?team_id=<?= $selectedTeamId ?>&service_id=<?= $scopeServiceId ?>&subservice_id=<?= $scopeSubserviceId ?>&audience=<?= urlencode($audience) ?>&event=<?= urlencode($event) ?>&lang=<?= htmlspecialchars($lang) ?>">

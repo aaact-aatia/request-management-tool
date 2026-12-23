@@ -11,7 +11,7 @@ $t = require("lang/{$lang}.php");
 $isFrench = ($lang === 'fr');
 
 if (!rmt_has_admin_access()) {
-    header("location:/settings.php?lang={$lang}&status=forbidden");
+    header("Location: " . app_path("/settings.php?lang={$lang}&status=forbidden"));
     exit();
 }
 
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_query($link, $sql);
     }
 
-    header("location:/gcnotify-settings.php?lang={$lang}&status=saved");
+    header("Location: " . app_path("/gcnotify-settings.php?lang={$lang}&status=saved"));
     exit();
 }
 
@@ -99,7 +99,7 @@ include 'includes/template/head.php';
         <p><?php echo htmlspecialchars($t['gcnotify_settings_secret_note_body']); ?></p>
     </div>
 
-    <form method="post" action="/gcnotify-settings.php?lang=<?php echo urlencode($lang); ?>">
+    <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/gcnotify-settings.php?lang=<?php echo urlencode($lang); ?>">
         <fieldset class="mrgn-bttm-lg">
             <legend class="h2"><?php echo htmlspecialchars($t['gcnotify_settings_delivery_heading']); ?></legend>
 
@@ -271,7 +271,7 @@ include 'includes/template/head.php';
                 <?php echo $isFrench
                     ? 'Le sujet et le message de chaque notification sont geres par equipe (avec un modele global par defaut).'
                     : 'The subject and message wording for each notification is managed per team (with an app-wide default).'; ?>
-                <a href="/notification-templates.php?lang=<?php echo urlencode($lang); ?>">
+                <a href="<?= htmlspecialchars(app_path('')) ?>/notification-templates.php?lang=<?php echo urlencode($lang); ?>">
                     <?php echo $isFrench ? 'Gerer les modeles de notification' : 'Manage notification templates'; ?>
                 </a>
             </p>
@@ -299,7 +299,7 @@ include 'includes/template/head.php';
 
         <div class="form-group form-buttons">
             <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars($t['gcnotify_settings_save']); ?></button>
-            <a class="btn btn-default" href="/settings.php?lang=<?php echo urlencode($lang); ?>"><?php echo htmlspecialchars($t['gcnotify_settings_back']); ?></a>
+            <a class="btn btn-default" href="<?= htmlspecialchars(app_path('')) ?>/settings.php?lang=<?php echo urlencode($lang); ?>"><?php echo htmlspecialchars($t['gcnotify_settings_back']); ?></a>
         </div>
     </form>
 

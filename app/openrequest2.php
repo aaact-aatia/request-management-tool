@@ -13,7 +13,7 @@ if (isset($_SESSION['openrequest_draft']) && is_array($_SESSION['openrequest_dra
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' && !$draftData) {
-    header("Location: /openrequest.php?lang={$lang}");
+    header("Location: " . app_path("/openrequest.php?lang={$lang}"));
     exit;
 }
 
@@ -85,7 +85,7 @@ if (!$draftData && isset($_POST['intake_selection'])) {
 }
 $selection = rmt_validate_intake_selection($link, $catalogueid, $serviceid, $subserviceid);
 if ($selection === null) {
-    header("Location: /openrequest.php?lang={$lang}&status=failed#intake-error");
+    header("Location: " . app_path("/openrequest.php?lang={$lang}&status=failed#intake-error"));
     exit;
 }
 

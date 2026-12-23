@@ -10,7 +10,7 @@ $lang = require("../lang/{$lang_code}.php");
 
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang={$lang_code}&status=accessdenied"); 
+	header("Location: " . app_path("/openrequest.php?lang={$lang_code}&status=accessdenied"));
 	exit();
 }
 
@@ -26,7 +26,7 @@ $csrfToken = rmt_csrf_token('catalogue');
 // Process the add product form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('catalogue', (string) ($_POST['csrf_token'] ?? ''))) {
-		header("location:/catalogue-mgmt.php?lang={$lang_code}&id={$catalogueid}&status=failed");
+		header("Location: " . app_path("/catalogue-mgmt.php?lang={$lang_code}&id={$catalogueid}&status=failed"));
 		exit();
 	}
 
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	$contactId = $contactId > 0 ? $contactId : null;
 
 	if ($catalogueid <= 0 || $nameen === '' || $namefr === '' || $sds === false || ($contactId !== null && !rmt_db_fetch_one($link, 'SELECT id FROM tblteams WHERE id = ? AND status = 1', 'i', [$contactId]))) {
-		header("location:/catalogue-mgmt.php?lang={$lang_code}&id=$catalogueid&status=failed");
+		header("Location: " . app_path("/catalogue-mgmt.php?lang={$lang_code}&id=$catalogueid&status=failed"));
 		exit();
 	}
 	
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/catalogue-mgmt.php?lang={$lang_code}&id=$catalogueid&status=success");
+	header("Location: " . app_path("/catalogue-mgmt.php?lang={$lang_code}&id=$catalogueid&status=success"));
 	exit();
 }
 
@@ -103,7 +103,7 @@ $t = $translations[$lang_code];
 		<h2 class="modal-title"><?= htmlspecialchars($t['modal_title']) ?> <?= htmlspecialchars($cataloguename) ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/add-service.php?id=<?= htmlspecialchars($catalogueid) ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/add-service.php?id=<?= htmlspecialchars($catalogueid) ?>">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<div class="form-group">
 			<label for="nameen"><span class="field-name"><?= htmlspecialchars($t['name_en']) ?> <strong><?= htmlspecialchars($t['required']) ?></strong></span></label>

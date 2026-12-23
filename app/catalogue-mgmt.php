@@ -27,7 +27,7 @@ if ($_SESSION['lang'] === 'fr') {
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
 	$redirectPage = ($_SESSION['lang'] === 'fr') ? 'openrequest-fr.php' : 'openrequest-en.php';
-	header("location:/{$redirectPage}?status=accessdenied"); 
+	header("Location: " . app_path("/{$redirectPage}?status=accessdenied"));
 	exit();
 }
 
@@ -44,7 +44,7 @@ $catalogueid = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
 	'options' => ['min_range' => 1]
 ]);
 if (!$catalogueid) {
-	header("location:/catalogue.php?lang={$_SESSION['lang']}");
+	header("Location: " . app_path("/catalogue.php?lang={$_SESSION['lang']}"));
 	exit();
 }
 
@@ -55,7 +55,7 @@ $nameColumn = ($_SESSION['lang'] === 'fr') ? 'namefr' : 'nameen';
 $sql = "SELECT * FROM tblcatalogue WHERE id='$catalogueid'";
 $result = mysqli_query($link,$sql);
 if (!$result || mysqli_num_rows($result) === 0) {
-	header("location:/catalogue.php?lang={$_SESSION['lang']}");
+	header("Location: " . app_path("/catalogue.php?lang={$_SESSION['lang']}"));
 	exit();
 }
 $row = mysqli_fetch_array($result);
@@ -143,7 +143,7 @@ include 'includes/template/head.php';
 						} ?>
 						</td>					
 						<td>
-							<a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/edit-service.php?id=<?php echo $row['id'];?>&cid=<?php echo $catalogueid ?>"><?= htmlspecialchars($lang['edit_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($lang['catalogue_mgmt_service_label']) ?></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/delete-service.php?id=<?php echo $row['id'];?>&cid=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($lang['delete_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($lang['catalogue_mgmt_service_label']) ?></a> <a class="btn btn-primary btn-block" href="/catalogue-sub-mgmt.php?id=<?php echo $serviceid ?>&cid=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($lang['catalogue_mgmt_view_subservices']) ?></a>
+							<a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/edit-service.php?id=<?php echo $row['id'];?>&cid=<?php echo $catalogueid ?>"><?= htmlspecialchars($lang['edit_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($lang['catalogue_mgmt_service_label']) ?></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/delete-service.php?id=<?php echo $row['id'];?>&cid=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($lang['delete_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($lang['catalogue_mgmt_service_label']) ?></a> <a class="btn btn-primary btn-block" href="<?= htmlspecialchars(app_path('')) ?>/catalogue-sub-mgmt.php?id=<?php echo $serviceid ?>&cid=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($lang['catalogue_mgmt_view_subservices']) ?></a>
 						</td>
 					</tr>
 				<?php } ?>
@@ -154,7 +154,7 @@ include 'includes/template/head.php';
 			<p><strong><?= htmlspecialchars($lang['catalogue_mgmt_no_services']) ?></strong></p>
 			<?php } ?>
 			
-			<div class="mrgn-tp-md"><a class="btn btn-primary" href="/catalogue.php?lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($lang['catalogue_mgmt_back_button']) ?></a></div>
+			<div class="mrgn-tp-md"><a class="btn btn-primary" href="<?= htmlspecialchars(app_path('')) ?>/catalogue.php?lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($lang['catalogue_mgmt_back_button']) ?></a></div>
 			<?php include 'includes/template/page-details.php'; ?>
 		</main>
 		<?php include 'includes/template/footer.php'; ?>

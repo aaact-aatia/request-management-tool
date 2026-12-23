@@ -69,7 +69,7 @@ include 'includes/template/head.php';
 			<h2><?= htmlspecialchars($langFile['settings_add_request_heading']) ?></h2>
 			
 			<ul>
-				<li><a href="/addrequest.php?lang=<?= $_SESSION['lang'] ?>" class="item"><?= htmlspecialchars($langFile['settings_add_request_link']) ?></a></li>
+				<li><a href="<?= htmlspecialchars(app_path('')) ?>/addrequest.php?lang=<?= $_SESSION['lang'] ?>" class="item"><?= htmlspecialchars($langFile['settings_add_request_link']) ?></a></li>
 			</ul>
 			<?php
 			}

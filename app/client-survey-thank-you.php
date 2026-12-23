@@ -35,7 +35,7 @@ include 'includes/template/header.php';
     </section>
 
     <p>
-        <a class="btn btn-primary" href="/openrequest.php?lang=<?= urlencode($_SESSION['lang']) ?>">
+        <a class="btn btn-primary" href="<?= htmlspecialchars(app_path('')) ?>/openrequest.php?lang=<?= urlencode($_SESSION['lang']) ?>">
             <?= htmlspecialchars($langFile['client_survey_thank_you_new_request_link']) ?>
         </a>
     </p>

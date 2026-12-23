@@ -41,7 +41,7 @@ if ($teamId < RMT_NOTIFICATION_GLOBAL_TEAM_ID || !$isValidAudience || !$isValidE
 }
 
 if (!rmt_notification_user_can_manage_scope($link, $teamId, $serviceId, $subserviceId)) {
-    header("location:/notification-templates.php?lang={$lang}&status=forbidden");
+    header("Location: " . app_path("/notification-templates.php?lang={$lang}&status=forbidden"));
     exit();
 }
 
@@ -54,7 +54,7 @@ $scopeQueryString = "team_id={$teamId}&service_id={$serviceId}&subservice_id={$s
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!rmt_csrf_token_is_valid('notification-templates', (string) ($_POST['csrf_token'] ?? ''))) {
-        header("location:/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=" . urlencode($audience) . "&event=" . urlencode($event) . "&status=failed");
+        header("Location: " . app_path("/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=") . urlencode($audience) . "&event=" . urlencode($event) . "&status=failed");
         exit();
     }
 
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // The app-wide default row can be edited by superadmins but never deleted - there's
         // nothing below it to fall back to.
         if ($isGlobalRow) {
-            header("location:/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=" . urlencode($audience) . "&event=" . urlencode($event) . "&status=failed");
+            header("Location: " . app_path("/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=") . urlencode($audience) . "&event=" . urlencode($event) . "&status=failed");
             exit();
         }
 
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'iiisss',
             [$rowTeamId, $rowServiceId, $rowSubserviceId, $audience, $event, $resetLanguage]
         );
-        header("location:/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=" . urlencode($audience) . "&event=" . urlencode($event) . "&status=reset");
+        header("Location: " . app_path("/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=") . urlencode($audience) . "&event=" . urlencode($event) . "&status=reset");
         exit();
     }
 
@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $bodyFr = trim((string) ($_POST['body_fr'] ?? ''));
 
     if ($subjectEn === '' || $bodyEn === '' || $subjectFr === '' || $bodyFr === '') {
-        header("location:/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=" . urlencode($audience) . "&event=" . urlencode($event) . "&status=failed");
+        header("Location: " . app_path("/notification-template-edit.php?lang={$lang}&{$scopeQueryString}&audience=") . urlencode($audience) . "&event=" . urlencode($event) . "&status=failed");
         exit();
     }
 
@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
     }
 
-    header("location:/notification-templates.php?lang={$lang}&{$scopeQueryString}&status=saved");
+    header("Location: " . app_path("/notification-templates.php?lang={$lang}&{$scopeQueryString}&status=saved"));
     exit();
 }
 
@@ -178,7 +178,7 @@ include 'includes/template/head.php';
                 <?php } ?>
             </ul>
 
-            <form method="post" action="/notification-template-edit.php">
+            <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/notification-template-edit.php">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="team_id" value="<?= $teamId ?>">
                 <input type="hidden" name="service_id" value="<?= $serviceId ?>">
@@ -211,7 +211,7 @@ include 'includes/template/head.php';
 
                 <div class="form-group form-buttons">
                     <button type="submit" class="btn btn-primary"><?= htmlspecialchars($t['notification_templates_save']) ?></button>
-                    <a class="btn btn-default" href="/notification-templates.php?lang=<?= htmlspecialchars($lang) ?>&<?= htmlspecialchars($scopeQueryString) ?>"><?= $lang === 'fr' ? 'Retour a la liste' : 'Back to list' ?></a>
+                    <a class="btn btn-default" href="<?= htmlspecialchars(app_path('')) ?>/notification-templates.php?lang=<?= htmlspecialchars($lang) ?>&<?= htmlspecialchars($scopeQueryString) ?>"><?= $lang === 'fr' ? 'Retour a la liste' : 'Back to list' ?></a>
                 </div>
             </form>
 
@@ -222,7 +222,7 @@ include 'includes/template/head.php';
                         continue;
                     }
                 ?>
-                <form method="post" action="/notification-template-edit.php" class="mrgn-bttm-sm" onsubmit="return confirm('<?= htmlspecialchars($t['notification_templates_reset_confirm'], ENT_QUOTES) ?>');">
+                <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/notification-template-edit.php" class="mrgn-bttm-sm" onsubmit="return confirm('<?= htmlspecialchars($t['notification_templates_reset_confirm'], ENT_QUOTES) ?>');">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="team_id" value="<?= $teamId ?>">
                     <input type="hidden" name="service_id" value="<?= $serviceId ?>">

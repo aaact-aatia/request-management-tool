@@ -9,20 +9,22 @@ $lang = (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fr'], true)) ? 
 $_SESSION['lang'] = $lang;
 
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang=$lang&status=accessdenied");
+	header("Location: " . app_path("/openrequest.php?lang=$lang&status=accessdenied"));
 	exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-	header("location:/openrequest.php?lang=$lang");
+	header("Location: " . app_path("/openrequest.php?lang=$lang"));
 	exit();
 }
 
 // Get referrer page (the page the user was importing from)
-$referrer = isset($_POST['referrer']) ? $_POST['referrer'] : '/openrequest.php';
+$referrer = isset($_POST['referrer']) ? (string) $_POST['referrer'] : app_path('/openrequest.php');
 // Validate referrer is from our app (basic safety check)
-if (empty($referrer) || !preg_match('#^/[a-z0-9\-\.]+\.php#i', $referrer)) {
-	$referrer = '/openrequest.php';
+if (!app_is_local_url($referrer) || !preg_match('#^/[a-z0-9/_\-.]+\.php(?:[?#].*)?$#i', $referrer)) {
+	$referrer = app_path('/openrequest.php');
+} elseif (app_base_path() !== '' && !str_starts_with($referrer, app_base_path() . '/')) {
+	$referrer = app_path($referrer);
 }
 
 $table = isset($_POST['table']) ? $_POST['table'] : '';

@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $selection = rmt_validate_intake_selection($link, $catalogueid, $serviceid, $subserviceid);
     if ($selection === null) {
-        header("location:/openrequest.php?lang={$lang}&status=failed#intake-error");
+        header("Location: " . app_path("/openrequest.php?lang={$lang}&status=failed#intake-error"));
         exit();
     }
 
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         || !hasValue($clientlname) || !hasValue($clientfname) || !hasValue($clientemail)
         || !hasValue($submittedDepartment)) {
         $_SESSION['openrequest_draft'] = $draftData;
-        header("location:/openrequest2.php?lang=" . $lang . "&status=failed");
+        header("Location: " . app_path("/openrequest2.php?lang=") . $lang . "&status=failed");
         exit();
     }
     
@@ -156,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if (!empty($validatedUploads['errors'])) {
             $_SESSION['openrequest_draft'] = $draftData;
             $_SESSION['openrequest_upload_error_message'] = implode(' ', $validatedUploads['errors']);
-            header("location:/openrequest2.php?lang=" . $lang);
+            header("Location: " . app_path("/openrequest2.php?lang=") . $lang);
             exit();
         }
     }
@@ -423,7 +423,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $clientViewToken = bin2hex(random_bytes(32));
     $_SESSION['client_request_view_tokens'][$clientViewToken] = (int) $latestid;
     // The token is never included in notification data.
-    header("location:/viewrequest.php?lang=" . $lang . "&rid=" . (int) $latestid . "&client=1&token=" . urlencode($clientViewToken) . "&status=submitted");
+    header("Location: " . app_path("/viewrequest.php?lang=") . $lang . "&rid=" . (int) $latestid . "&client=1&token=" . urlencode($clientViewToken) . "&status=submitted");
     exit();
 }
 
