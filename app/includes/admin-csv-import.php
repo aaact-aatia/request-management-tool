@@ -173,10 +173,18 @@ while (($row = fgetcsv($handle, 0, ',', '"', '')) !== false) {
 		continue;
 	}
 	
-	// Allow rows with extra columns, while permitting the optional ID column to be omitted.
-	if (count($row) < count($requiredColumns)) {
+	// Every required header position must have a corresponding value in the row.
+	$missingRowValue = null;
+	foreach ($requiredColumns as $column) {
+		$index = $headerIndexes[$column];
+		if (!array_key_exists($index, $row)) {
+			$missingRowValue = $column;
+			break;
+		}
+	}
+	if ($missingRowValue !== null) {
 		$failCount++;
-		$errorDetails[] = "Row has " . count($row) . " columns, expected at least " . count($requiredColumns);
+		$errorDetails[] = "Row is missing a value for required column: " . $missingRowValue;
 		continue;
 	}
 
@@ -279,23 +287,24 @@ while (($row = fgetcsv($handle, 0, ',', '"', '')) !== false) {
 		continue;
 	}
 
-	$sql = "INSERT IGNORE INTO `$table` (" . implode(', ', $insertColumns) . ") VALUES (" . implode(', ', $insertValues) . ")";
+	$sql = "INSERT INTO `$table` (" . implode(', ', $insertColumns) . ") VALUES (" . implode(', ', $insertValues) . ")";
 
 	try {
 		if (mysqli_query($link, $sql)) {
-			$affectedRows = mysqli_affected_rows($link);
-			if ($affectedRows > 0) {
-				$okCount++;
-			} else {
-				$skipCount++;
-			}
+			$okCount++;
+		} elseif (mysqli_errno($link) === 1062) {
+			$skipCount++;
 		} else {
 			$failCount++;
 			$errorDetails[] = "SQL Error: " . mysqli_error($link);
 		}
 	} catch (mysqli_sql_exception $e) {
-		$failCount++;
-		$errorDetails[] = "SQL Exception: " . $e->getMessage();
+		if ((int)$e->getCode() === 1062) {
+			$skipCount++;
+		} else {
+			$failCount++;
+			$errorDetails[] = "SQL Exception: " . $e->getMessage();
+		}
 	}
 }
 
