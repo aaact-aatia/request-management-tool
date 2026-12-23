@@ -33,9 +33,19 @@ class HelpersTest extends TestCase
 
         $this->assertSame('/rmt-ogd', app_base_path());
         $this->assertSame('/rmt-ogd/openrequest.php?lang=en', app_path('/openrequest.php?lang=en'));
-        $this->assertSame('/rmt-ogd/openrequest.php?lang=en', app_path('/rmt-ogd/openrequest.php?lang=en'));
+        $this->assertSame('/rmt-ogd/openrequest.php?lang=en', app_path('/rmt-ogd/openrequest.php?lang=en', true));
         $this->assertSame('https://example.test/rmt-ogd/openrequest.php?lang=en', app_url('/openrequest.php?lang=en'));
-        $this->assertSame('https://example.test/rmt-ogd/openrequest.php?lang=en', app_url('/rmt-ogd/openrequest.php?lang=en'));
+        $this->assertSame('https://example.test/rmt-ogd/openrequest.php?lang=en', app_url('/rmt-ogd/openrequest.php?lang=en', true));
+    }
+
+    public function testBasePathMatchingAnApplicationDirectoryIsStillPrefixed(): void
+    {
+        putenv('APP_BASE_PATH=/templates');
+        putenv('APP_BASE_URL=https://example.test');
+
+        $this->assertSame('/templates/templates/notification-generic.php', app_path('/templates/notification-generic.php'));
+        $this->assertSame('https://example.test/templates/templates/notification-generic.php', app_url('/templates/notification-generic.php'));
+        $this->assertSame('/templates/templates/notification-generic.php', app_path('/templates/templates/notification-generic.php', true));
     }
 
     public function testBaseUrlMayAlreadyContainTheApplicationPath(): void

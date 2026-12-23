@@ -205,7 +205,7 @@ function app_base_path(): string
     return rtrim($path, '/');
 }
 
-function app_path(string $path = ''): string
+function app_path(string $path = '', bool $alreadyPrefixed = false): string
 {
     if ($path === '' || $path === '/') {
         return app_base_path() . ($path === '/' ? '/' : '');
@@ -217,11 +217,11 @@ function app_path(string $path = ''): string
         return $path;
     }
 
-    $basePath = app_base_path();
-    if ($basePath !== '' && ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
+    if ($alreadyPrefixed) {
         return $path;
     }
 
+    $basePath = app_base_path();
     return $basePath . '/' . ltrim($path, '/');
 }
 
@@ -287,7 +287,7 @@ function app_base_url(): string
     return 'https://gcdc-ssc-ictaccess-linux-aaact-rmt-dev-asv.azurewebsites.net';
 }
 
-function app_url(string $path = ''): string
+function app_url(string $path = '', bool $alreadyPrefixed = false): string
 {
     $baseUrl = rtrim(app_base_url(), '/');
     $basePath = app_base_path();
@@ -300,7 +300,7 @@ function app_url(string $path = ''): string
         return $baseUrl . ($path === '/' ? '/' : '');
     }
 
-    if ($basePath !== '' && ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
+    if ($alreadyPrefixed && $basePath !== '' && ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
         $path = substr($path, strlen($basePath));
     }
 
