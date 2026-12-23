@@ -455,6 +455,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([ad0af6e](https://github.com/aaact-aatia/request-management-tool/commit/ad0af6e2139a23e28f5faf1b50a5179eeed7c919))
 
+- Regenerate CHANGELOG.md [skip ci] ([9ba6e3a](https://github.com/aaact-aatia/request-management-tool/commit/9ba6e3ab033406e15066502b1aa9563472d4a060))
+
 
 ### Fixed
 
@@ -729,6 +731,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Encode search redirect for JavaScript ([84ce558](https://github.com/aaact-aatia/request-management-tool/commit/84ce5584bb95166af5d16ce8aa1d8d7c55b28413))
 
 - Distinguish prefixed application URLs ([cc57685](https://github.com/aaact-aatia/request-management-tool/commit/cc5768566b0c127afe775ca9e9403f069b6c1605))
+
+- Disable account type testing in production ([b723c2f](https://github.com/aaact-aatia/request-management-tool/commit/b723c2f8047e19989266c82d4f42b9a6a0f77d1c))
 
 
 ### Other
