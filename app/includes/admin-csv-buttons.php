@@ -37,7 +37,7 @@ $csvTables = rmt_get_admin_csv_tables();
 $tableColumns = isset($csvTables[$tableName]) ? $csvTables[$tableName]['columns'] : [];
 ?>
 <div class="mrgn-tp-md">
-	<form method="get" action="/includes/admin-csv-export.php" style="display:inline;">
+	<form method="get" action="<?= htmlspecialchars(app_path('')) ?>/includes/admin-csv-export.php" style="display:inline;">
 		<input type="hidden" name="table" value="<?= htmlspecialchars($tableName) ?>">
 		<input type="hidden" name="lang" value="<?= htmlspecialchars($lang) ?>">
 		<button type="submit" class="btn btn-primary mrgn-rght-sm">
@@ -55,7 +55,7 @@ $tableColumns = isset($csvTables[$tableName]) ? $csvTables[$tableName]['columns'
 		</ul>
 	</div>
 
-	<form method="post" action="/includes/admin-csv-import.php" enctype="multipart/form-data">
+	<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/admin-csv-import.php" enctype="multipart/form-data">
 		<input type="hidden" name="table" value="<?= htmlspecialchars($tableName) ?>">
 		<input type="hidden" name="lang" value="<?= htmlspecialchars($lang) ?>">
 		<input type="hidden" name="referrer" value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">

@@ -41,5 +41,5 @@ if (!$deleted) {
 $deleteStatement = rmt_db_execute($link, 'DELETE FROM tblfiles WHERE id = ? LIMIT 1', 'i', [$fileId]);
 mysqli_stmt_close($deleteStatement);
 
-header("Location: /editrequest.php?lang={$lang}&id={$requestId}&status=filesuccess&focus=files");
+header("Location: " . app_path("/editrequest.php?lang={$lang}&id={$requestId}&status=filesuccess&focus=files"));
 exit;

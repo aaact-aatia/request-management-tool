@@ -28,7 +28,7 @@ if ($_SESSION['lang'] === 'fr') {
 if (rmt_has_admin_access()) {
 } else {
 	$redirectPage = ($_SESSION['lang'] === 'fr') ? 'openrequest-fr.php' : 'openrequest-en.php';
-	header("location:/{$redirectPage}?status=accessdenied"); 
+	header("Location: " . app_path("/{$redirectPage}?status=accessdenied"));
 	exit();
 }
 

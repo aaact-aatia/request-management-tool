@@ -10,7 +10,7 @@ $lang = require("../lang/{$lang_code}.php");
 
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang={$lang_code}&status=accessdenied"); 
+	header("Location: " . app_path("/openrequest.php?lang={$lang_code}&status=accessdenied"));
 	exit();
 }
 
@@ -24,7 +24,7 @@ $csrfToken = rmt_csrf_token('catalogue');
 // Process the add product form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('catalogue', (string) ($_POST['csrf_token'] ?? ''))) {
-		header("location:/catalogue.php?lang={$lang_code}&status=failed");
+		header("Location: " . app_path("/catalogue.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	$status = isset($_POST['status']) ? 1 : 0;
 
 	if ($nameen === '' || $namefr === '' || $contactid <= 0) {
-		header("location:/catalogue.php?lang={$lang_code}&status=failed"); 
+		header("Location: " . app_path("/catalogue.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 	
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/catalogue.php?lang={$lang_code}&status=success"); 
+	header("Location: " . app_path("/catalogue.php?lang={$lang_code}&status=success"));
 	exit();
 }
 ?>
@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 		<h2 class="modal-title"><?= htmlspecialchars($lang['add_catalogue_title'] ?? 'Add new catalogue item') ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/add-catalogue.php">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/add-catalogue.php">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<div class="form-group">
 			<label for="nameen"><span class="field-name"><?= htmlspecialchars($lang['add_catalogue_name_en'] ?? 'Name (english)') ?>: <strong>(<?= htmlspecialchars($lang['required'] ?? 'required') ?>)</strong></span></label>

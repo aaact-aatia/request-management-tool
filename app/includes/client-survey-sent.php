@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	}
 	
 	// Now redirect
-	header("location:/viewrequest.php?lang=$lang&erid=".$nrequestid."&status=clientsurveysent"); 
+	header("Location: " . app_path("/viewrequest.php?lang=$lang&erid=").$nrequestid."&status=clientsurveysent");
 	exit();
 }
 
@@ -52,7 +52,7 @@ if(mysqli_num_rows($result2)>0){
 		<h2 class="modal-title"><?php echo $translations['client_survey_sent_title'] ?? ($lang === 'fr' ? 'Marquer le sondage comme envoyée' : 'Mark survey as sent'); ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/client-survey-sent.php?id=<?php echo $row2['id'] ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/client-survey-sent.php?id=<?php echo $row2['id'] ?>">
 		<p tabindex="0"><?php echo $translations['client_survey_sent_confirm'] ?? ($lang === 'fr' ? 'Voulez-vous vraiment marquer le sondage comme envoyée?' : 'Are you sure you want to mark this survey as sent?'); ?></p>
 		<div class="form-group form-buttons">
 			<button type="submit" class="btn btn-default"><?php echo $translations['yes'] ?? ($lang === 'fr' ? 'Oui' : 'Yes'); ?></button>

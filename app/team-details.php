@@ -24,13 +24,13 @@ require('includes/loggedincheck.php');
 
 $canEditTeams = rmt_has_admin_access() || in_array((int)($_SESSION['atype'] ?? 0), [3, 4], true);
 if (!$canEditTeams) {
-    header("location:/openrequest.php?lang={$lang}&status=accessdenied");
+    header("Location: " . app_path("/openrequest.php?lang={$lang}&status=accessdenied"));
     exit();
 }
 
 $teamId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($teamId <= 0) {
-    header("location:/teams.php?lang={$lang}&status=failed");
+    header("Location: " . app_path("/teams.php?lang={$lang}&status=failed"));
     exit();
 }
 

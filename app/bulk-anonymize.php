@@ -10,7 +10,7 @@ $lang = detectLanguage();
 $t = require("lang/{$lang}.php");
 
 if (!isSuperAdmin()) {
-    header("location:/requests.php?lang={$lang}&status=forbidden");
+    header("Location: " . app_path("/requests.php?lang={$lang}&status=forbidden"));
     exit();
 }
 
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $result = rmt_bulk_anonymize_run($link, $selectedCatalogueIds, $excludedServiceIds, $previewedRequestIds, $t['bulk_anon_no_details'], $auditNotes, $lang, (int) $_SESSION['pid']);
                     unset($_SESSION['bulk_anonymize_preview'], $_SESSION['bulk_anonymize_preview_token'], $_SESSION['bulk_anonymize_preview_ids']);
                     $_SESSION['bulk_anonymize_token'] = bin2hex(random_bytes(32));
-                    header("location:/bulk-anonymize.php?lang={$lang}&status=success&count={$result['request_count']}");
+                    header("Location: " . app_path("/bulk-anonymize.php?lang={$lang}&status=success&count={$result['request_count']}"));
                     exit();
                 } catch (RuntimeException $exception) {
                     $errorMessage = $t['bulk_anon_preview_changed'];
@@ -108,7 +108,7 @@ include 'includes/template/header.php';
         <p><?= htmlspecialchars($t['bulk_anon_warning']) ?></p>
     </section>
 
-    <form method="post" action="/bulk-anonymize.php?lang=<?= urlencode($lang) ?>">
+    <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/bulk-anonymize.php?lang=<?= urlencode($lang) ?>">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['bulk_anonymize_token'], ENT_QUOTES, 'UTF-8') ?>">
         <fieldset>
             <legend><?= htmlspecialchars($t['bulk_anon_select_catalogues']) ?></legend>
@@ -125,7 +125,7 @@ include 'includes/template/header.php';
             <input class="form-control" id="excluded-service-ids" name="excluded_service_ids" value="<?= htmlspecialchars(implode(', ', $excludedServiceIds)) ?>">
         </div>
         <button type="submit" name="action" value="preview" class="btn btn-primary"><?= htmlspecialchars($t['bulk_anon_preview_btn']) ?></button>
-        <a class="btn btn-default" href="/requests.php?lang=<?= urlencode($lang) ?>"><?= htmlspecialchars($t['priority_update_cancel']) ?></a>
+        <a class="btn btn-default" href="<?= htmlspecialchars(app_path('')) ?>/requests.php?lang=<?= urlencode($lang) ?>"><?= htmlspecialchars($t['priority_update_cancel']) ?></a>
     </form>
 
     <?php if ($previewCount !== null): ?>
@@ -133,7 +133,7 @@ include 'includes/template/header.php';
             <h2 id="bulk-anon-preview"><?= htmlspecialchars($t['bulk_anon_preview_heading']) ?></h2>
             <p><?= htmlspecialchars(sprintf($t['bulk_anon_preview_result'], $previewCount)) ?></p>
             <?php if ($previewCount > 0): ?>
-                <form method="post" action="/bulk-anonymize.php?lang=<?= urlencode($lang) ?>">
+                <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/bulk-anonymize.php?lang=<?= urlencode($lang) ?>">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['bulk_anonymize_token'], ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="action" value="run">
                     <input type="hidden" name="confirm_run" value="1">

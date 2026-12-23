@@ -43,7 +43,7 @@ if (downloadAllButton) {
 
 		const form = document.createElement('form');
 		form.method = 'get';
-		form.action = '/download-selected.php';
+		form.action = window.RMT_BASE_PATH + '/download-selected.php';
 		selectedCheckboxes.forEach(function (checkbox) {
 			const row = checkbox.closest('tr');
 			if (!row) {

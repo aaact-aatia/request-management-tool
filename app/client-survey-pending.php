@@ -92,7 +92,7 @@ include 'includes/template/header.php';
 				<tr>
 					<td><a href="viewrequest.php?lang=<?= $_SESSION['lang'] ?>&erid=<?php echo base64_encode($requestid);?>&reqid=<?php echo urlencode('a11y-' . $requesttid);?>">a11y-<?php echo $requesttid ?> <span class="glyphicon glyphicon-eye-open"></span><span class="wb-inv"><?= htmlspecialchars($langFile['client_survey_pending_details']) ?></span></a></td>
 					<td><?php echo $title ?></td>
-					<td><a class="btn btn-primary mrgn-bttm-sm" href="/client-survey-link.php?lang=<?= htmlspecialchars($_SESSION['lang']) ?>&erid=<?php echo $nrequestid; ?>"><?= htmlspecialchars($langFile['client_survey_pending_view_links']) ?></a></td>
+					<td><a class="btn btn-primary mrgn-bttm-sm" href="<?= htmlspecialchars(app_path('')) ?>/client-survey-link.php?lang=<?= htmlspecialchars($_SESSION['lang']) ?>&erid=<?php echo $nrequestid; ?>"><?= htmlspecialchars($langFile['client_survey_pending_view_links']) ?></a></td>
 				</tr>
 			<?php 
 					}

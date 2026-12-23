@@ -8,7 +8,7 @@ require_once('includes/csrf.php');
 
 if (!rmt_has_admin_access()) {
     $lang = $_SESSION['lang'] ?? 'en';
-    header("Location: /openrequest.php?lang={$lang}&status=accessdenied");
+    header("Location: " . app_path("/openrequest.php?lang={$lang}&status=accessdenied"));
     exit;
 }
 
@@ -21,7 +21,7 @@ $langFile = require("lang/{$lang}.php");
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submittedToken = (string) ($_POST['csrf_token'] ?? '');
     if (!rmt_csrf_token_is_valid('organizations', $submittedToken)) {
-        header("Location: /organizations.php?lang={$lang}&status=invalid_request");
+        header("Location: " . app_path("/organizations.php?lang={$lang}&status=invalid_request"));
         exit;
     }
 
@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
             mysqli_stmt_close($statement);
-            header("Location: /organizations.php?lang={$lang}&status=success");
+            header("Location: " . app_path("/organizations.php?lang={$lang}&status=success"));
             exit;
         }
 
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$recordStatus, $id]
             );
             mysqli_stmt_close($statement);
-            header("Location: /organizations.php?lang={$lang}&status=success");
+            header("Location: " . app_path("/organizations.php?lang={$lang}&status=success"));
             exit;
         }
 
@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new InvalidArgumentException('Only manually maintained organizations can be deleted.');
             }
 
-            header("Location: /organizations.php?lang={$lang}&status=success");
+            header("Location: " . app_path("/organizations.php?lang={$lang}&status=success"));
             exit;
         }
     } catch (Throwable $exception) {
@@ -109,11 +109,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             get_class($exception),
             $exception->getMessage()
         ));
-        header("Location: /organizations.php?lang={$lang}&status=failed");
+        header("Location: " . app_path("/organizations.php?lang={$lang}&status=failed"));
         exit;
     }
 
-    header("Location: /organizations.php?lang={$lang}&status=invalid_request");
+    header("Location: " . app_path("/organizations.php?lang={$lang}&status=invalid_request"));
     exit;
 }
 
@@ -176,7 +176,7 @@ include 'includes/template/header.php';
     <?php endif; ?>
 
     <p>
-        <a class="wb-lbx lbx-modal btn btn-primary" href="/includes/add-organization.php?lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($langFile['organizations_add_heading']) ?></a>
+        <a class="wb-lbx lbx-modal btn btn-primary" href="<?= htmlspecialchars(app_path('')) ?>/includes/add-organization.php?lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($langFile['organizations_add_heading']) ?></a>
     </p>
 
     <section class="mrgn-tp-lg">
@@ -204,7 +204,7 @@ include 'includes/template/header.php';
                         <td lang="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($abbreviation) ?></td>
                         <td><?= htmlspecialchars($isActive ? $langFile['organizations_active'] : $langFile['organizations_inactive']) ?></td>
                         <td>
-                            <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="/includes/edit-organization.php?id=<?= (int) $organization['id'] ?>&amp;lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($langFile['edit_button']) ?><span class="wb-inv"> <?= htmlspecialchars($organization[$lang === 'fr' ? 'namefr' : 'nameen']) ?></span></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="/includes/set-organization-status.php?id=<?= (int) $organization['id'] ?>&amp;lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($isActive ? $langFile['organizations_deactivate'] : $langFile['organizations_activate']) ?><span class="wb-inv"> <?= htmlspecialchars($organization[$lang === 'fr' ? 'namefr' : 'nameen']) ?></span></a><?php if ((int) $organization['source_part'] === 0): ?> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="/includes/delete-organization.php?id=<?= (int) $organization['id'] ?>&amp;lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($langFile['delete_button']) ?><span class="wb-inv"> <?= htmlspecialchars($organization[$lang === 'fr' ? 'namefr' : 'nameen']) ?></span></a><?php endif; ?>
+                            <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="<?= htmlspecialchars(app_path('')) ?>/includes/edit-organization.php?id=<?= (int) $organization['id'] ?>&amp;lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($langFile['edit_button']) ?><span class="wb-inv"> <?= htmlspecialchars($organization[$lang === 'fr' ? 'namefr' : 'nameen']) ?></span></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="<?= htmlspecialchars(app_path('')) ?>/includes/set-organization-status.php?id=<?= (int) $organization['id'] ?>&amp;lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($isActive ? $langFile['organizations_deactivate'] : $langFile['organizations_activate']) ?><span class="wb-inv"> <?= htmlspecialchars($organization[$lang === 'fr' ? 'namefr' : 'nameen']) ?></span></a><?php if ((int) $organization['source_part'] === 0): ?> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="<?= htmlspecialchars(app_path('')) ?>/includes/delete-organization.php?id=<?= (int) $organization['id'] ?>&amp;lang=<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($langFile['delete_button']) ?><span class="wb-inv"> <?= htmlspecialchars($organization[$lang === 'fr' ? 'namefr' : 'nameen']) ?></span></a><?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

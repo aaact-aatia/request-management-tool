@@ -29,6 +29,7 @@ Quick directory links:
 - [migrations](migrations/)
 - [adr](adr/)
 - [SLA Calculation](sla-calculation.md)
+- [RMT base path deployment](base-path-deployment.md)
 
 ## Documentation Types
 

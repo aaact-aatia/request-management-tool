@@ -63,7 +63,9 @@ $frLink = app_url('client-survey.php?lang=fr&erid=' . $encodedTriageId . '&reqid
 $enLink = app_url('client-survey.php?lang=en&erid=' . $encodedTriageId . '&reqid=' . $encodedRequestPublicId);
 
 $returnTo = isset($_GET['return_to']) ? trim((string)$_GET['return_to']) : '';
-$isValidReturnTo = preg_match('#^/editrequest\.php\?#', $returnTo) === 1;
+$expectedEditRequestPath = app_path('/editrequest.php');
+$isValidReturnTo = app_is_local_url($returnTo)
+    && parse_url($returnTo, PHP_URL_PATH) === $expectedEditRequestPath;
 
 if ($request !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = isset($_POST['email_action']) ? trim((string) $_POST['email_action']) : '';

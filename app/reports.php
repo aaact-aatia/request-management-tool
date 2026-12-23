@@ -71,7 +71,7 @@ include 'includes/template/head.php';
 			
 			<h2><?= htmlspecialchars($langFile['reports_generate_heading']) ?></h2>
 			
-			<form method="post" action="/report-status.php?lang=<?= $_SESSION['lang'] ?>">
+			<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/report-status.php?lang=<?= $_SESSION['lang'] ?>">
 			<div class="row">
 				<div class="col-xs-6">
 					<div class="form-group">

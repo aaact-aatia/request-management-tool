@@ -185,6 +185,60 @@ function app_notify_mode(): string
     return $mode;
 }
 
+function app_base_path(): string
+{
+    $path = trim((string) app_env('APP_BASE_PATH', ''));
+    if ($path === '' || $path === '/') {
+        return '';
+    }
+
+    if (!preg_match('#^/[A-Za-z0-9/_-]+$#', $path)) {
+        error_log("Invalid APP_BASE_PATH '{$path}'; application path must contain only letters, numbers, '/', '_', and '-'.");
+        return '';
+    }
+
+    $path = '/' . trim($path, '/');
+    while (str_contains($path, '//')) {
+        $path = str_replace('//', '/', $path);
+    }
+
+    return rtrim($path, '/');
+}
+
+function app_path(string $path = '', bool $alreadyPrefixed = false): string
+{
+    if ($path === '' || $path === '/') {
+        return app_base_path() . ($path === '/' ? '/' : '');
+    }
+
+    if (preg_match('#^(?:https?:|mailto:|tel:)#i', $path) ||
+        str_starts_with($path, '#') ||
+        str_starts_with($path, '?')) {
+        return $path;
+    }
+
+    if ($alreadyPrefixed) {
+        return $path;
+    }
+
+    $basePath = app_base_path();
+    return $basePath . '/' . ltrim($path, '/');
+}
+
+function app_is_local_url(string $url): bool
+{
+    if ($url === '' || !str_starts_with($url, '/') || str_starts_with($url, '//') || str_contains($url, '\\')) {
+        return false;
+    }
+
+    $parts = parse_url($url);
+    if ($parts === false || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user'])) {
+        return false;
+    }
+
+    return true;
+}
+
 function app_notify_redirect_recipient(string $recipientType = 'general'): ?string
 {
     if (!empty($_SESSION['email']) && filter_var($_SESSION['email'], FILTER_VALIDATE_EMAIL)) {
@@ -233,11 +287,21 @@ function app_base_url(): string
     return 'https://gcdc-ssc-ictaccess-linux-aaact-rmt-dev-asv.azurewebsites.net';
 }
 
-function app_url(string $path = ''): string
+function app_url(string $path = '', bool $alreadyPrefixed = false): string
 {
-    $baseUrl = app_base_url();
-    if ($path === '') {
-        return $baseUrl;
+    $baseUrl = rtrim(app_base_url(), '/');
+    $basePath = app_base_path();
+    $baseUrlPath = (string) parse_url($baseUrl, PHP_URL_PATH);
+    if ($basePath !== '' && !str_ends_with(rtrim($baseUrlPath, '/'), $basePath)) {
+        $baseUrl .= $basePath;
+    }
+
+    if ($path === '' || $path === '/') {
+        return $baseUrl . ($path === '/' ? '/' : '');
+    }
+
+    if ($alreadyPrefixed && $basePath !== '' && ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
+        $path = substr($path, strlen($basePath));
     }
 
     return $baseUrl . '/' . ltrim($path, '/');

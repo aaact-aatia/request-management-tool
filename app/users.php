@@ -28,7 +28,7 @@ if ($_SESSION['lang'] === 'fr') {
 
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang={$_SESSION['lang']}&status=accessdenied"); 
+	header("Location: " . app_path("/openrequest.php?lang={$_SESSION['lang']}&status=accessdenied"));
 	exit();
 }
 

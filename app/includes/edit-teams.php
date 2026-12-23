@@ -11,7 +11,7 @@ require("../lang/{$lang_code}.php");
 // Check if the user has the right priv's
 $canEditTeams = rmt_has_admin_access() || in_array((int)($_SESSION['atype'] ?? 0), [3, 4], true);
 if (!$canEditTeams) {
-	header("location:/openrequest.php?lang={$lang_code}&status=accessdenied"); 
+	header("Location: " . app_path("/openrequest.php?lang={$lang_code}&status=accessdenied"));
 	exit();
 }
 
@@ -31,7 +31,7 @@ $existingTeam = $contactid > 0
 // Process the edit team form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('teams', (string) ($_POST['csrf_token'] ?? ''))) {
-		header("location:/teams.php?lang={$lang_code}&status=failed");
+		header("Location: " . app_path("/teams.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	
 	// If error detected send user back to modal dialog
 	if ($noerror) {
-		header("location:/teams.php?lang={$lang_code}&status=failed"); 
+		header("Location: " . app_path("/teams.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 	
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/teams.php?lang={$lang_code}&status=success"); 
+	header("Location: " . app_path("/teams.php?lang={$lang_code}&status=success"));
 	exit();
 }
 
@@ -80,7 +80,7 @@ if ($existingTeam) {
 		<h2 class="modal-title"><?php echo $lang_code === 'en' ? 'Edit' : 'Modifier l\'équipe'; ?> <?php echo htmlspecialchars($display_name); ?><?php echo $lang_code === 'en' ? ' team' : ''; ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/edit-teams.php?id=<?php echo $row2['id']; ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/edit-teams.php?id=<?php echo $row2['id']; ?>">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<div class="form-group">
 			<label for="nameen"><span class="field-name"><?php echo $lang_code === 'en' ? 'Team name (english)' : 'Nom de l\'équipe (anglais)'; ?>: <strong>(<?php echo $lang_code === 'en' ? 'required' : 'requis'; ?>)</strong></span></label>

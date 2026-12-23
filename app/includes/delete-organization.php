@@ -55,7 +55,7 @@ $csrfToken = rmt_csrf_token('organizations');
             <p><strong><?= htmlspecialchars(sprintf($langFile['organizations_delete_confirm'], $organizationName)) ?></strong></p>
             <p><?= htmlspecialchars($langFile['organizations_delete_warning']) ?></p>
         </div>
-        <form method="post" action="/organizations.php?lang=<?= htmlspecialchars($lang) ?>">
+        <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/organizations.php?lang=<?= htmlspecialchars($lang) ?>">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
             <input type="hidden" name="organization_action" value="delete">
             <input type="hidden" name="organization_id" value="<?= (int) $organization['id'] ?>">

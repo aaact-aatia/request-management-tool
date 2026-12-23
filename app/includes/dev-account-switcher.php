@@ -34,7 +34,7 @@ if (isset($_SESSION['pid']) && rmt_is_superadmin_identity()) {
     ?>
     <div style="background-color: #fff3cd; border: 2px solid #856404; padding: 10px 0; margin-bottom: 10px;">
         <div class="container">
-            <form method="post" action="/includes/switch-account-type.php" style="margin: 0;">
+            <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/switch-account-type.php" style="margin: 0;">
                 <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
                     <strong style="color: #856404;">
                         <?php if ($lang_code == 'fr'): ?>

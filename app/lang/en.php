@@ -13,6 +13,9 @@ return [
     // Page metadata
     'page_title' => 'New request - Request Management Tool - Accessibility, Accommodation and Adaptive Computer Technology (AAACT)',
     'page_description' => '',
+    'home_page_title' => 'Request Management Tool',
+    'home_page_description' => 'Use the Request Management Tool to submit and track accessibility, accommodation, and adaptive technology service requests.',
+    'home_request_link' => 'Submit a request',
 
     // 404 page (error-page.php)
     'error404_page_title' => 'Page not found',

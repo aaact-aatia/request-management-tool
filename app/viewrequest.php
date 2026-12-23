@@ -347,7 +347,7 @@ if (($_GET['client'] ?? '') === '1') {
 		$isClientSubmissionView = true;
 		$triageid = $clientRequestId;
 	} else {
-		header("Location: /openrequest.php?lang={$lang}&status=failed");
+		header("Location: " . app_path("/openrequest.php?lang={$lang}&status=failed"));
 		exit();
 	}
 }
@@ -396,7 +396,7 @@ if (!empty($_GET['erid']))
 if ($isClientSubmissionView) {
 	$triageid = filter_var($triageid, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'default' => 0]]);
 	if ($triageid !== $clientRequestId) {
-		header("Location: /openrequest.php?lang={$lang}&status=failed");
+		header("Location: " . app_path("/openrequest.php?lang={$lang}&status=failed"));
 		exit();
 	}
 }
@@ -404,9 +404,9 @@ if ($isClientSubmissionView) {
 $triageid = (int) filter_var($triageid, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'default' => 0]]);
 if ($triageid <= 0) {
 	if ($isClientSubmissionView) {
-		header("Location: /openrequest.php?lang={$lang}&status=failed");
+		header("Location: " . app_path("/openrequest.php?lang={$lang}&status=failed"));
 	} else {
-		header("Location: /requests.php?lang={$lang}&status=wrongid");
+		header("Location: " . app_path("/requests.php?lang={$lang}&status=wrongid"));
 	}
 	exit();
 }
@@ -427,14 +427,14 @@ $sql = "SELECT * FROM tbltriage WHERE id=$triageid";
 
 $result = mysqli_query($link,$sql);
 if ($isClientSubmissionView && (!$result || mysqli_num_rows($result) === 0)) {
-	header("Location: /openrequest.php?lang={$lang}&status=failed");
+	header("Location: " . app_path("/openrequest.php?lang={$lang}&status=failed"));
 	exit();
 }
 //List it
 if(mysqli_num_rows($result)>0){
 	while($row = mysqli_fetch_array($result)){
 		if (!$isClientSubmissionView && !rmt_can_access_request($link, $row)) {
-			header("location:/requests.php?lang=$lang&status=accessdenied");
+			header("Location: " . app_path("/requests.php?lang=$lang&status=accessdenied"));
 			exit();
 		}
 		
@@ -508,7 +508,7 @@ if(mysqli_num_rows($result)>0){
 		if ($effectiveAtype === 4) {
 			$teamIds = getEffectiveTeamIds($link);
 			if (empty($tarraycontactid) || !in_array((string)$tarraycontactid, $teamIds, true)) {
-				header("location:/requests.php?lang=$lang&status=accessdenied");
+				header("Location: " . app_path("/requests.php?lang=$lang&status=accessdenied"));
 				exit();
 			}
 		}
@@ -1077,7 +1077,7 @@ require_once __DIR__ . '/includes/csrf.php';
 						   data-file='" . htmlspecialchars((string) $file['code'], ENT_QUOTES, 'UTF-8') . "'>" . htmlspecialchars($t['download'], ENT_QUOTES, 'UTF-8') . "</a>
 					";
 						if (rmt_can_delete_file($link, $file)) {
-							echo "<form method='post' action='/includes/delete-file.php' style='display:inline;'>";
+							echo "<form method='post' action='" . htmlspecialchars(app_path('/includes/delete-file.php'), ENT_QUOTES, 'UTF-8') . "' style='display:inline;'>";
 							echo "<input type='hidden' name='file_id' value='" . (int) $file['id'] . "'>";
 							echo "<input type='hidden' name='request_id' value='" . (int) $row['id'] . "'>";
 							echo "<input type='hidden' name='csrf_token' value='" . htmlspecialchars(rmt_csrf_token('file-delete'), ENT_QUOTES, 'UTF-8') . "'>";
@@ -1774,7 +1774,7 @@ require_once __DIR__ . '/includes/csrf.php';
     </div>
 		<?php include 'includes/template/footer.php'; ?>
 		<?php include 'includes/template/scripts.php'; ?>
-		<script src="/public/js/file-manager.js?v=<?= (int) @filemtime(__DIR__ . '/public/js/file-manager.js') ?>"></script>
+		<script src="<?= htmlspecialchars(app_path('')) ?>/public/js/file-manager.js?v=<?= (int) @filemtime(__DIR__ . '/public/js/file-manager.js') ?>"></script>
 	</body>
 
 </html>

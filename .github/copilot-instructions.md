@@ -108,7 +108,7 @@ cp .env.example .env
 docker compose up -d
 
 # Install PHP dependencies (happens automatically via entrypoint.sh)
-# Access: http://localhost:${PORT} (from .env)
+# Access: http://localhost:${PORT}/rmt-ogd/ (from APP_BASE_PATH)
 ```
 
 The database is initialized automatically on first start using [database/schema.sql](../database/schema.sql), [database/reference.sql](../database/reference.sql), and the profile selected by `RMT_SEED_PROFILE`. The default `example` profile loads [database/sample-dev.sql](../database/sample-dev.sql); developers can export private UI-managed data to the ignored `database/local-seed.sql` with `database/export-local-seed.sh` and select the `local` profile.

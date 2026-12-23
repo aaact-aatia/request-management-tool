@@ -10,7 +10,7 @@ $lang = detectLanguage();
 $isFrench = ($lang === 'fr');
 
 if (!rmt_has_admin_access()) {
-    header("location:/settings.php?lang={$lang}&status=forbidden");
+    header("Location: " . app_path("/settings.php?lang={$lang}&status=forbidden"));
     exit();
 }
 
@@ -110,7 +110,7 @@ include '../includes/template/head.php';
                 $cardAudience = $isFrench ? $template['audience_fr'] : $template['audience_en'];
                 $cardOrder = $isFrench ? $template['language_order_fr'] : $template['language_order_en'];
                 $cardPurpose = $isFrench ? $template['purpose_fr'] : $template['purpose_en'];
-                $previewUrl = '/templates/' . $template['slug'] . '.php?lang=' . urlencode($lang);
+                $previewUrl = app_path('/templates/' . $template['slug'] . '.php?lang=' . urlencode($lang));
                 ?>
                 <div class="col-md-6 col-lg-4 wb-tagfilter-item" data-wb-tags="<?php echo htmlspecialchars($cardTags); ?>">
                     <section class="panel panel-default hght-inhrt">
@@ -140,7 +140,7 @@ include '../includes/template/head.php';
     </section>
 
     <p>
-        <a class="btn btn-default" href="/gcnotify-settings.php?lang=<?php echo urlencode($lang); ?>">
+        <a class="btn btn-default" href="<?= htmlspecialchars(app_path('')) ?>/gcnotify-settings.php?lang=<?php echo urlencode($lang); ?>">
             <?php echo $isFrench ? 'Retour aux parametres GC Notify' : 'Back to GC Notify settings'; ?>
         </a>
     </p>

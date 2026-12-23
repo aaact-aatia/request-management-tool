@@ -20,10 +20,68 @@ class HelpersTest extends TestCase
             'pid' => 1
         ];
 
-        foreach (['GCNOTIFY_CURL_CONNECT_TIMEOUT', 'GCNOTIFY_CURL_TIMEOUT'] as $timeoutKey) {
+        foreach (['GCNOTIFY_CURL_CONNECT_TIMEOUT', 'GCNOTIFY_CURL_TIMEOUT', 'APP_BASE_PATH', 'APP_BASE_URL'] as $timeoutKey) {
             putenv($timeoutKey);
             unset($_SERVER[$timeoutKey], $_ENV[$timeoutKey]);
         }
+    }
+
+    public function testBasePathIsNormalizedForApplicationUrls(): void
+    {
+        putenv('APP_BASE_PATH=/rmt-ogd/');
+        putenv('APP_BASE_URL=https://example.test');
+
+        $this->assertSame('/rmt-ogd', app_base_path());
+        $this->assertSame('/rmt-ogd/openrequest.php?lang=en', app_path('/openrequest.php?lang=en'));
+        $this->assertSame('/rmt-ogd/openrequest.php?lang=en', app_path('/rmt-ogd/openrequest.php?lang=en', true));
+        $this->assertSame('https://example.test/rmt-ogd/openrequest.php?lang=en', app_url('/openrequest.php?lang=en'));
+        $this->assertSame('https://example.test/rmt-ogd/openrequest.php?lang=en', app_url('/rmt-ogd/openrequest.php?lang=en', true));
+    }
+
+    public function testBasePathMatchingAnApplicationDirectoryIsStillPrefixed(): void
+    {
+        putenv('APP_BASE_PATH=/templates');
+        putenv('APP_BASE_URL=https://example.test');
+
+        $this->assertSame('/templates/templates/notification-generic.php', app_path('/templates/notification-generic.php'));
+        $this->assertSame('https://example.test/templates/templates/notification-generic.php', app_url('/templates/notification-generic.php'));
+        $this->assertSame('/templates/templates/notification-generic.php', app_path('/templates/templates/notification-generic.php', true));
+    }
+
+    public function testBaseUrlMayAlreadyContainTheApplicationPath(): void
+    {
+        putenv('APP_BASE_PATH=/rmt-ogd');
+        putenv('APP_BASE_URL=https://example.test/rmt-ogd/');
+
+        $this->assertSame('https://example.test/rmt-ogd/openrequest.php', app_url('/openrequest.php'));
+    }
+
+    public function testInvalidBasePathFallsBackToNoPrefix(): void
+    {
+        putenv('APP_BASE_PATH=https://example.test/rmt-ogd');
+
+        $this->assertSame('', app_base_path());
+        $this->assertSame('/openrequest.php', app_path('/openrequest.php'));
+    }
+
+    /**
+     * @dataProvider localUrlCases
+     */
+    public function testLocalUrlValidationRejectsExternalAuthorities(string $url, bool $expected): void
+    {
+        $this->assertSame($expected, app_is_local_url($url));
+    }
+
+    public static function localUrlCases(): array
+    {
+        return [
+            'application path' => ['/rmt-ogd/openrequest.php?lang=en', true],
+            'root path' => ['/openrequest.php', true],
+            'absolute URL' => ['https://example.test/openrequest.php', false],
+            'protocol-relative URL' => ['//example.test/openrequest.php', false],
+            'backslash URL' => ['/\\example.test/openrequest.php', false],
+            'relative URL' => ['openrequest.php', false],
+        ];
     }
 
     // ========================================================================

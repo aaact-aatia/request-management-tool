@@ -15,7 +15,7 @@ require('../sql.php');
 // Verify user is logged in and has superuser permissions
 if (!isset($_SESSION['pid']) || !rmt_is_superadmin_identity()) {
     // Not authorized - redirect
-    header("Location: /openrequest.php?lang=" . ($_SESSION['lang'] ?? 'en'));
+    header("Location: " . app_path("/openrequest.php?lang=") . ($_SESSION['lang'] ?? 'en'));
     exit();
 }
 
@@ -30,7 +30,7 @@ if (isset($_POST['reset_atype'])) {
     unset($_SESSION['test_employee_id']);
     
     // Redirect back to settings page
-    header("Location: /settings.php?lang={$lang_code}&status=success");
+    header("Location: " . app_path("/settings.php?lang={$lang_code}&status=success"));
     exit();
 }
 
@@ -72,11 +72,11 @@ if (isset($_POST['test_atype'])) {
     }
     
     // Redirect back to settings page
-    header("Location: /settings.php?lang={$lang_code}&status=success");
+    header("Location: " . app_path("/settings.php?lang={$lang_code}&status=success"));
     exit();
 }
 
 // If no action specified, redirect to settings
-header("Location: /settings.php?lang={$lang_code}");
+header("Location: " . app_path("/settings.php?lang={$lang_code}"));
 exit();
 ?>

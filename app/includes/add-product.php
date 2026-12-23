@@ -10,7 +10,7 @@ $lang = require("../lang/{$lang_code}.php");
 
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang={$lang_code}&status=accessdenied"); 
+	header("Location: " . app_path("/openrequest.php?lang={$lang_code}&status=accessdenied"));
 	exit();
 }
 
@@ -24,7 +24,7 @@ $csrfToken = rmt_csrf_token('products');
 // Process the add product form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('products', (string) ($_POST['csrf_token'] ?? ''))) {
-		header("location:/products.php?lang={$lang_code}&status=failed");
+		header("Location: " . app_path("/products.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	$status = 1;
 	
 	if ($pnameen === '' || $pnamefr === '' || $updatedby <= 0) {
-		header("location:/products.php?lang={$lang_code}&status=failed"); 
+		header("Location: " . app_path("/products.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 	
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/products.php?lang={$lang_code}&status=success"); 
+	header("Location: " . app_path("/products.php?lang={$lang_code}&status=success"));
 	exit();
 }
 
@@ -77,7 +77,7 @@ $t = $translations[$lang_code];
 		<h2 class="modal-title"><?= htmlspecialchars($t['modal_title']) ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/add-product.php">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/add-product.php">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<div class="form-group">
 			<label for="pnameen"><span class="field-name"><?= htmlspecialchars($t['name_en']) ?> <strong><?= htmlspecialchars($t['required']) ?></strong></span></label>
