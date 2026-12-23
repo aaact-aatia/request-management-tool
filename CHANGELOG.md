@@ -189,6 +189,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Add protected bulk anonymization tool ([3d679be](https://github.com/aaact-aatia/request-management-tool/commit/3d679be49dbee54cb4427a3cee1e56ada8489915))
 
+- Serve RMT from configurable base path ([1e8d0d6](https://github.com/aaact-aatia/request-management-tool/commit/1e8d0d6a443cfda1d554e9875881eba2722bff87))
+
 
 ### Build
 
@@ -197,6 +199,10 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Upgrade PHP runtime to 8.5 ([ad6715c](https://github.com/aaact-aatia/request-management-tool/commit/ad6715c291871c67025ef14ea7665d4be1fd5cc1))
 
 - Use unauthenticated container mirrors ([915c683](https://github.com/aaact-aatia/request-management-tool/commit/915c6837d08c1deb1e8fc4f3851f488cfa66f448))
+
+- Integrate DAID static site artifact ([3e89fae](https://github.com/aaact-aatia/request-management-tool/commit/3e89fae44d19d940e8936f38a99c35419b75c9d9))
+
+- Retain DAID artifact mount directory ([63b6c2c](https://github.com/aaact-aatia/request-management-tool/commit/63b6c2c56b35e134e09ec5cfd393aa13df43f966))
 
 
 ### CI/CD
@@ -446,6 +452,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Regenerate CHANGELOG.md [skip ci] ([e1923c8](https://github.com/aaact-aatia/request-management-tool/commit/e1923c80f34ca6263f475d66c9e5866aadf1a0d1))
 
 - Regenerate CHANGELOG.md [skip ci] ([832da3a](https://github.com/aaact-aatia/request-management-tool/commit/832da3ac92b675329c6d31fd34b6b04ad84da08c))
+
+- Regenerate CHANGELOG.md [skip ci] ([ad0af6e](https://github.com/aaact-aatia/request-management-tool/commit/ad0af6e2139a23e28f5faf1b50a5179eeed7c919))
 
 
 ### Fixed
@@ -714,6 +722,14 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Propagate PHP lint failures ([ddc489e](https://github.com/aaact-aatia/request-management-tool/commit/ddc489ee2e5e98ceb64aacca19a39bbde923ff4d))
 
+- Authenticate DAID artifact download ([822d4da](https://github.com/aaact-aatia/request-management-tool/commit/822d4da666ad337ad9d81b55b11d71cb18a72c3b))
+
+- Export default RMT base path ([db72450](https://github.com/aaact-aatia/request-management-tool/commit/db724504cf852d13224def2703e80efa9388f297))
+
+- Encode search redirect for JavaScript ([84ce558](https://github.com/aaact-aatia/request-management-tool/commit/84ce5584bb95166af5d16ce8aa1d8d7c55b28413))
+
+- Distinguish prefixed application URLs ([cc57685](https://github.com/aaact-aatia/request-management-tool/commit/cc5768566b0c127afe775ca9e9403f069b6c1605))
+
 
 ### Other
 
@@ -770,6 +786,8 @@ changes made to 1f25d2de91afa814dd49160085b2f76a39fa88a5. ([9bfaf79](https://git
 - Remove quick test request utility ([6ff0bc9](https://github.com/aaact-aatia/request-management-tool/commit/6ff0bc9ca02d2440459f9b7f3e2461f655e434d6))
 
 - Merge remote-tracking branch 'origin/main' into dev ([bc44cc7](https://github.com/aaact-aatia/request-management-tool/commit/bc44cc7e2e165d679d068c0fbcd8be2fdb11bbbc))
+
+- Remove DAID static site integration ([f118467](https://github.com/aaact-aatia/request-management-tool/commit/f118467be2c86299a94fc6dfad051f89d2d3b0bc))
 
 
 ### Removed
