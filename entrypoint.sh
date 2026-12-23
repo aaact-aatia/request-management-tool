@@ -23,6 +23,9 @@ if [ "$BASE_PATH" = "/" ]; then
     exit 1
 fi
 
+APP_BASE_PATH="$BASE_PATH"
+export APP_BASE_PATH
+
 mkdir -p /var/www/rmt-root
 cat > /etc/apache2/sites-available/000-default.conf <<EOF
 <VirtualHost *:80>
