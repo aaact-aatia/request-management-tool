@@ -34,12 +34,12 @@ class AzureBlobStorageManager
 
     public function getFileUrl(string $blobName): string
     {
-        return '/download.php?code=' . urlencode($blobName);
+        return app_path('/download.php?code=' . urlencode($blobName));
     }
 
     public function getInlineFileUrl(string $blobName): string
     {
-        return '/download.php?code=' . urlencode($blobName) . '&inline=1';
+        return app_path('/download.php?code=' . urlencode($blobName) . '&inline=1');
     }
 
     public function uploadFile(string $filePath, string $blobName): bool

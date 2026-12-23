@@ -28,17 +28,16 @@ if (!in_array($targetLang, ['en', 'fr'])) {
 $_SESSION['lang'] = $targetLang;
 
 // Get the return URL parameter
-$returnUrl = isset($_GET['return']) ? $_GET['return'] : '/';
+$returnUrl = isset($_GET['return']) ? (string) $_GET['return'] : app_path('/');
 
 // Validate return URL to prevent open redirect vulnerabilities
-// Only allow relative URLs (starting with /)
-if (empty($returnUrl) || substr($returnUrl, 0, 1) !== '/') {
-	$returnUrl = '/';
+if (!app_is_local_url($returnUrl)) {
+	$returnUrl = app_path('/');
 }
 
-// Remove any potential domain/protocol from the return URL for security
-$returnUrl = preg_replace('/^https?:\/\/[^\/]+/', '', $returnUrl);
-
 // Redirect back to the return URL
+if (!str_starts_with($returnUrl, app_base_path() . '/')) {
+	$returnUrl = app_path($returnUrl);
+}
 header("Location: $returnUrl");
 exit;

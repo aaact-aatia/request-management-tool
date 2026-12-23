@@ -49,7 +49,7 @@ function get_language_toggle_url($disabled_on_pages = ['openrequest2']) {
     $lang = $_SESSION['lang'] ?? 'en';
     $toggleLang = ($lang === 'en') ? 'fr' : 'en';
     
-    $currenturl = app_base_url() . (string) ($_SERVER['REQUEST_URI'] ?? '/');
+    $currenturl = app_url((string) ($_SERVER['REQUEST_URI'] ?? '/'));
     
     // Check if toggle should be disabled on this page
     foreach ($disabled_on_pages as $page) {

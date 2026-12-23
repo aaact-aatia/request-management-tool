@@ -26,7 +26,7 @@ $csrfToken = rmt_csrf_token('users');
 // Process the delete product form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('users', (string) ($_POST['csrf_token'] ?? '')) || $userid <= 0 || $userid === (int) ($_SESSION['pid'] ?? 0)) {
-		header("location:/users.php?lang={$lang}&status=failed");
+		header("Location: " . app_path("/users.php?lang={$lang}&status=failed"));
 		exit();
 	}
 
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/users.php?lang=$lang&status=success");
+	header("Location: " . app_path("/users.php?lang=$lang&status=success"));
 	exit();
 }
 
@@ -54,7 +54,7 @@ if ($row2) {
 		<h2 class="modal-title"><?php echo $title ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/delete-users.php?lang=<?php echo $lang ?>&id=<?php echo $row2['id'] ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/delete-users.php?lang=<?php echo $lang ?>&id=<?php echo $row2['id'] ?>">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<p tabindex="0"><?php echo $question ?></p>
 		<div class="form-group form-buttons">

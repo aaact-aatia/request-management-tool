@@ -296,7 +296,7 @@ $addSearchCriterion($langFile['asearch_specific_need'], !empty($_GET['subservice
 $searchModifyQuery = $_GET;
 unset($searchModifyQuery['searchsubmitted']);
 $searchModifyQuery['modify'] = '1';
-$searchModifyUrl = '/asearch.php?' . http_build_query($searchModifyQuery);
+$searchModifyUrl = app_path('/asearch.php?' . http_build_query($searchModifyQuery));
 
 // =============================================================================
 // PAGE FRONTMATTER - Define page metadata
@@ -342,7 +342,7 @@ include 'includes/template/head.php';
 			}
 			?>
 		
-			<form method="get" action="/asearch.php" onsubmit="removeEmptyFields(event)">
+			<form method="get" action="<?= htmlspecialchars(app_path('')) ?>/asearch.php" onsubmit="removeEmptyFields(event)">
 			<input type="hidden" name="lang" value="<?= $_SESSION['lang'] ?>">
 			<input type="hidden" name="searchsubmitted" value="1">
 			<fieldset class="brdr-0">
@@ -719,7 +719,7 @@ include 'includes/template/head.php';
 			<?php
 			} else {
 			?>
-			<script>location.replace("/asearch.php?lang=<?= $_SESSION['lang'] ?>&status=noresults"); </script>
+			<script>location.replace("<?= htmlspecialchars(app_path('/asearch.php?lang=' . $_SESSION['lang'] . '&status=noresults')) ?>"); </script>
 			<?php
 			}
 			}
@@ -731,8 +731,8 @@ include 'includes/template/head.php';
 	
 	<?php include 'includes/template/footer.php'; include 'includes/template/scripts.php'; ?>
 
-	<script src="/public/js/remove-empty-fields.js"></script>
-	<script src="/public/js/ajax-dropdowns.js"></script>
+	<script src="<?= htmlspecialchars(app_path('')) ?>/public/js/remove-empty-fields.js"></script>
+	<script src="<?= htmlspecialchars(app_path('')) ?>/public/js/ajax-dropdowns.js"></script>
 </body>
 </html>
 <?php

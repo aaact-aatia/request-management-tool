@@ -31,7 +31,7 @@ if ($teamId < RMT_NOTIFICATION_GLOBAL_TEAM_ID || !$isValidAudience || !$isValidE
 }
 
 if (!rmt_notification_user_can_manage_scope($link, $teamId, $serviceId, $subserviceId)) {
-    header("location:/notification-templates.php?lang={$lang_code}&status=forbidden");
+    header("Location: " . app_path("/notification-templates.php?lang={$lang_code}&status=forbidden"));
     exit();
 }
 

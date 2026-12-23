@@ -10,7 +10,7 @@ $lang = require("../lang/{$lang_code}.php");
 
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang={$lang_code}&status=accessdenied"); 
+	header("Location: " . app_path("/openrequest.php?lang={$lang_code}&status=accessdenied"));
 	exit();
 }
 
@@ -24,7 +24,7 @@ $csrfToken = rmt_csrf_token('users');
 // Process the add product form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('users', (string) ($_POST['csrf_token'] ?? ''))) {
-		header("location:/users.php?lang={$lang_code}&status=failed");
+		header("Location: " . app_path("/users.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 
@@ -99,14 +99,14 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 
 	// If error detected send user back to modal dialog
 	if ($noerror) {
-		header("location:/users.php?lang={$lang_code}&status=failed"); 
+		header("Location: " . app_path("/users.php?lang={$lang_code}&status=failed"));
 		exit();
 	}
 
 	// Prevent fatal database errors on duplicate user email.
 	$existingEmail = rmt_db_fetch_one($link, 'SELECT id FROM tblusers WHERE email = ? LIMIT 1', 's', [$email]);
 	if ($existingEmail !== null) {
-		header("location:/users.php?lang={$lang_code}&status=duplicate_email");
+		header("Location: " . app_path("/users.php?lang={$lang_code}&status=duplicate_email"));
 		exit();
 	}
 	
@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 		mysqli_stmt_close($statement);
 	} catch (mysqli_sql_exception $e) {
 		if ((int)$e->getCode() === 1062) {
-			header("location:/users.php?lang={$lang_code}&status=duplicate_email");
+			header("Location: " . app_path("/users.php?lang={$lang_code}&status=duplicate_email"));
 			exit();
 		}
 
@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	}
 	
 	// Now redirect
-	header("location:/users.php?lang={$lang_code}&status=success"); 
+	header("Location: " . app_path("/users.php?lang={$lang_code}&status=success"));
 	exit();
 }
 
@@ -208,7 +208,7 @@ $t = $translations[$lang_code];
 		<h2 class="modal-title"><?= htmlspecialchars($t['modal_title']) ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/add-users.php" data-busy-label="<?= htmlspecialchars($t['add_in_progress_label']) ?>" data-busy-status="<?= htmlspecialchars($t['add_in_progress_status']) ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/add-users.php" data-busy-label="<?= htmlspecialchars($t['add_in_progress_label']) ?>" data-busy-status="<?= htmlspecialchars($t['add_in_progress_status']) ?>">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<div class="form-group">
 			<label for="firstname"><span class="field-name"><?= htmlspecialchars($t['first_name']) ?> <strong><?= htmlspecialchars($t['required']) ?></strong></span></label>
@@ -292,7 +292,7 @@ $t = $translations[$lang_code];
 		<div class="form-group">
 			<p class="small wb-inv" data-add-user-status role="status" aria-live="polite" aria-atomic="true"></p>
 		</div>
-		<script src="/public/js/user-teams.js"></script>
+		<script src="<?= htmlspecialchars(app_path('')) ?>/public/js/user-teams.js"></script>
 		</form>
 	</div>
 </section>

@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	$sql2 = "SELECT id FROM tbltriage WHERE requestid = '$requestid'";
 	$result2 = mysqli_query($link,$sql2);
 	if(mysqli_num_rows($result2)>0){
-		header("location:/addrequest.php?lang={$_SESSION['lang']}&status=duplicate"); 
+		header("Location: " . app_path("/addrequest.php?lang={$_SESSION['lang']}&status=duplicate"));
 		exit();
 	}
 
@@ -215,7 +215,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 
 	// If error detected send user back to modal dialog
 	if ($noerror) {
-		header("location:/addrequest.php?lang={$_SESSION['lang']}&status=failed"); 
+		header("Location: " . app_path("/addrequest.php?lang={$_SESSION['lang']}&status=failed"));
 		exit();
 	}
 	
@@ -261,7 +261,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	}
 	
 	// Now redirect
-	header("location:/addrequest.php?lang={$_SESSION['lang']}&status=success"); 
+	header("Location: " . app_path("/addrequest.php?lang={$_SESSION['lang']}&status=success"));
 	exit();
 }
 
@@ -308,7 +308,7 @@ else{
 			}
 			?>
 			
-			<form method="post" action="/addrequest.php?lang=<?= $_SESSION['lang'] ?>">
+			<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/addrequest.php?lang=<?= $_SESSION['lang'] ?>">
 			<div class="form-group">
 				<label for="requestid"><span class="field-name"><?= htmlspecialchars($lang['request_id']) ?> <strong><?= htmlspecialchars($lang['required']) ?></strong></span></label>
 				<input type="text" class="form-control" id="requestid" name="requestid" value="" required>
@@ -403,7 +403,7 @@ else{
 		</main>
 		<?php include 'includes/template/footer.php'; ?>
 		<?php include 'includes/template/scripts.php'; ?>
-	<script src="/public/js/ajax-dropdowns.js"></script>
+	<script src="<?= htmlspecialchars(app_path('')) ?>/public/js/ajax-dropdowns.js"></script>
 	</body>
 </html>
 <?php

@@ -9,7 +9,7 @@ $lang = $_GET['lang'] ?? 'en';
 
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest-$lang.php?status=accessdenied"); 
+	header("Location: " . app_path("/openrequest-$lang.php?status=accessdenied"));
 	exit();
 }
 
@@ -25,7 +25,7 @@ $csrfToken = rmt_csrf_token('teams');
 // Process the delete product form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('teams', (string) ($_POST['csrf_token'] ?? '')) || $contactid <= 0) {
-		header("location:/teams.php?lang={$lang}&status=failed");
+		header("Location: " . app_path("/teams.php?lang={$lang}&status=failed"));
 		exit();
 	}
 
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/teams.php?lang=$lang&status=success"); 
+	header("Location: " . app_path("/teams.php?lang=$lang&status=success"));
 	exit();
 }
 
@@ -69,7 +69,7 @@ if ($row2) {
 	</header>
 	<div class="modal-body">
 		<?php if (!empty($warningMessage)) { echo $warningMessage; } ?>
-		<form method="post" action="/includes/delete-teams.php?lang=<?php echo $lang ?>&id=<?php echo $row2['id'] ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/delete-teams.php?lang=<?php echo $lang ?>&id=<?php echo $row2['id'] ?>">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<p tabindex="0"><?php echo $question ?></p>
 		<div class="form-group form-buttons">

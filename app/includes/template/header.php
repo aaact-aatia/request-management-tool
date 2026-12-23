@@ -167,16 +167,16 @@ $headerTranslations = [
 				<div class="row">
 					<section class="col-xs-12 col-sm-7">
 						<h2 class="wb-inv"><?= htmlspecialchars($headerLangStrings['app_name_heading']) ?></h2>
-						<a class="app-name" href="/openrequest.php?lang=<?= $langCode ?>"><?= htmlspecialchars($appName) ?></a>
+						<a class="app-name" href="<?= htmlspecialchars(app_path('/index.php?lang=' . $langCode)) ?>"><?= htmlspecialchars($appName) ?></a>
 					</section>
 					<nav class="col-sm-5 hidden-xs hidden-print" aria-labelledby="cdts-hiddenAccountMenu">
 						<h2 class="wb-inv" id="cdts-hiddenAccountMenu"><?= htmlspecialchars($headerLangStrings['account_menu_heading']) ?></h2>
 						<ul class="app-list-account list-unstyled">
 							<?php if ($isAuthenticated): ?>
-							<li><a href="/settings.php?lang=<?= $langCode ?>" class="btn"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['account_settings']) ?></a></li>
-							<li><a href="/signout.php?lang=<?= $langCode ?>" id="cdts-signout-btn" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_out']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/settings.php?lang=<?= $langCode ?>" class="btn"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['account_settings']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/signout.php?lang=<?= $langCode ?>" id="cdts-signout-btn" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_out']) ?></a></li>
 							<?php else: ?>
-							<li><a href="/signin.php?lang=<?= $langCode ?>" id="cdts-signout-btn" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_in']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/signin.php?lang=<?= $langCode ?>" id="cdts-signout-btn" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_in']) ?></a></li>
 							<?php endif; ?>
 						</ul>
 					</nav>
@@ -200,10 +200,12 @@ $headerTranslations = [
 						<section class="lng-ofr">
 							<h3><?= $headerLangStrings['language_selection'] ?></h3>
 							<ul class="list-inline">
-								<a lang="<?= $otherLang ?>" href="<?= htmlspecialchars($toggleUrl) ?>">
-									<span class="hidden-xs"><?= $otherLanguage ?></span>
-									<abbr title="<?= $otherLanguage ?>" class="visible-xs h3 mrgn-tp-sm mrgn-bttm-0 text-uppercase"><?= $otherLang ?></abbr>
-								</a>
+								<li>
+									<a lang="<?= $otherLang ?>" href="<?= htmlspecialchars($toggleUrl) ?>">
+										<span class="hidden-xs"><?= $otherLanguage ?></span>
+										<abbr title="<?= $otherLanguage ?>" class="visible-xs h3 mrgn-tp-sm mrgn-bttm-0 text-uppercase"><?= $otherLang ?></abbr>
+									</a>
+								</li>
 							</ul>
 						</section>
 						<?php endif; ?>
@@ -220,10 +222,10 @@ $headerTranslations = [
 				<h2 class="wb-inv" id="cdts-accountMenu"><?= htmlspecialchars($headerLangStrings['account_menu_heading']) ?></h2>
 				<ul class="app-list-account list-unstyled">
 					<?php if ($isAuthenticated): ?>
-				<li><a href="/settings.php?lang=<?= $langCode ?>" class="btn"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['account_settings']) ?></a></li>
-					<li><a href="/signout.php?lang=<?= $langCode ?>" id="cdts-signout-btn-mobile" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_out']) ?></a></li>
+				<li><a href="<?= htmlspecialchars(app_path('')) ?>/settings.php?lang=<?= $langCode ?>" class="btn"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['account_settings']) ?></a></li>
+					<li><a href="<?= htmlspecialchars(app_path('')) ?>/signout.php?lang=<?= $langCode ?>" id="cdts-signout-btn-mobile" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_out']) ?></a></li>
 					<?php else: ?>
-					<li><a href="/signin.php?lang=<?= $langCode ?>" id="cdts-signout-btn" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_in']) ?></a></li>
+					<li><a href="<?= htmlspecialchars(app_path('')) ?>/signin.php?lang=<?= $langCode ?>" id="cdts-signin-btn-mobile" class="btn"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> <?= htmlspecialchars($headerLangStrings['sign_in']) ?></a></li>
 					<?php endif; ?>
 				</ul>
 			</nav>
@@ -244,7 +246,7 @@ $headerTranslations = [
 						</a>
 					</li>
 					<li>
-						<a href="/openrequest.php?lang=<?= $langCode ?>"><?= htmlspecialchars($appName) ?>
+						<a href="<?= htmlspecialchars(app_path('/index.php?lang=' . $langCode)) ?>"><?= htmlspecialchars($appName) ?>
 						</a>
 					</li>
 				</ol>
@@ -412,7 +414,7 @@ if (!empty($_SESSION['pid'])):
 				}
 
 				?>
-				<form method="post" action="/includes/switch-account-type.php" style="display: inline; margin-left: .5em;">
+				<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/switch-account-type.php" style="display: inline; margin-left: .5em;">
 					<button type="submit" name="reset_atype" value="1" class="btn btn-link">
 						<?= $langCode === 'fr' ? 'Réinitialiser au super administrateur' : 'Reset to Super Admin' ?>
 					</button>

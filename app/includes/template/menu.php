@@ -92,50 +92,50 @@ $menuLangStrings = $menu_text[$lang_code];
 				<?php
 				if ($canSeeCoreNav) {
 					if ($isEmployee || $isTeamScopedAccount || $isGlobalOverviewAccount || $isDirector) { ?>
-						<li><a href="/requests.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['overview']) ?></a></li>
+						<li><a href="<?= htmlspecialchars(app_path('')) ?>/requests.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['overview']) ?></a></li>
 				<?php } else { ?>
 					<li><a href="#" class="item"><?= htmlspecialchars($menuLangStrings['overview']) ?></a>
 						<ul class="sm list-unstyled" id="s2" role="menu">
 							<?php if (!$isEmployee) { ?>
-							<li><a href="/requests.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['view_all']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/requests.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['view_all']) ?></a></li>
 							<?php if (!$isDirector) { ?>
-								<li><a href="/requests.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['view_my']) ?></a></li>
+								<li><a href="<?= htmlspecialchars(app_path('')) ?>/requests.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['view_my']) ?></a></li>
 							<?php } ?>
-							<li><a href="/indexresolved.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['view_resolved']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/indexresolved.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['view_resolved']) ?></a></li>
 							<?php } ?>
 						</ul>
 					</li>
 				<?php } ?>
 				<?php } ?>
-					<li><a href="/openrequest.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['new_request']) ?></a></li>
+					<li><a href="<?= htmlspecialchars(app_path('')) ?>/openrequest.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['new_request']) ?></a></li>
 				<?php if ($canSeeCoreNav) { ?>
-					<li><a href="/asearch.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['search']) ?></a></li>
+					<li><a href="<?= htmlspecialchars(app_path('')) ?>/asearch.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['search']) ?></a></li>
 				<?php } ?>
 				<?php if ($canSeeCoreNav && !$isEmployee) { ?>
-					<li><a href="/reports.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['reports']) ?></a></li>
+					<li><a href="<?= htmlspecialchars(app_path('')) ?>/reports.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['reports']) ?></a></li>
 				<?php
 				// Administration menu is restricted to admin/superadmin.
 				if ($isAdminAccount || $isSuperAdmin) {
 				?>
 					<li><a href="#admin-menu" class="item"><?= htmlspecialchars($menuLangStrings['admin']) ?></a>
 						<ul class="sm list-unstyled" id="admin-menu" role="menu">
-							<li><a href="/teams.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['contacts']) ?></a></li>
-							<li><a href="/notification-templates.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['notification_templates']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/teams.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['contacts']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/notification-templates.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['notification_templates']) ?></a></li>
 							<?php
 							// Only Super admins can access this option
 							if ($isSuperAdmin) {
 							?>
-							<li><a href="/catalogue.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['catalogue']) ?></a></li>
-							<li><a href="/holidays-mgmt.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['holidays']) ?></a></li>
-							<li><a href="/gcnotify-settings.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['gcnotify_settings']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/catalogue.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['catalogue']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/holidays-mgmt.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['holidays']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/gcnotify-settings.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['gcnotify_settings']) ?></a></li>
 							<?php } ?>
-							<li><a href="/organizations.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['organizations']) ?></a></li>
-							<li><a href="/status.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['status']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/organizations.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['organizations']) ?></a></li>
+							<li><a href="<?= htmlspecialchars(app_path('')) ?>/status.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['status']) ?></a></li>
 							<?php
 							// Only Super admins can access this option
 							if ($isSuperAdmin) {
 							?>
-								<li><a href="/users.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['users']) ?></a></li>
+								<li><a href="<?= htmlspecialchars(app_path('')) ?>/users.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['users']) ?></a></li>
 							<?php } ?>
 						</ul>
 					</li>
@@ -146,13 +146,13 @@ $menuLangStrings = $menu_text[$lang_code];
 				// Managers and team leads (not otherwise admins) manage their own team's templates.
 				if (!$isAdminAccount && !$isSuperAdmin && in_array($effectiveAtype, [3, 4], true)) {
 				?>
-					<li><a href="/notification-templates.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['notification_templates']) ?></a></li>
+					<li><a href="<?= htmlspecialchars(app_path('')) ?>/notification-templates.php?lang=<?= $lang_code ?>" class="item"><?= htmlspecialchars($menuLangStrings['notification_templates']) ?></a></li>
 				<?php
 				}
 				?>
 				<?php } // end logged-in block ?>
-				<li><a href="/help.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['help']) ?></a></li>
-				<li><a href="/version-history.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['version']) ?></a></li>
+				<li><a href="<?= htmlspecialchars(app_path('')) ?>/help.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['help']) ?></a></li>
+				<li><a href="<?= htmlspecialchars(app_path('')) ?>/version-history.php?lang=<?= $lang_code ?>"><?= htmlspecialchars($menuLangStrings['version']) ?></a></li>
 
 			</ul>
 		</div>

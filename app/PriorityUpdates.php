@@ -11,7 +11,7 @@ $lang = detectLanguage();
 $t = require("lang/{$lang}.php");
 
 if (!isSuperAdmin()) {
-    header("location:/requests.php?lang={$lang}&status=forbidden");
+    header("Location: " . app_path("/requests.php?lang={$lang}&status=forbidden"));
     exit();
 }
 
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_commit($link);
 
             $_SESSION['priority_update_token'] = bin2hex(random_bytes(32));
-            header("location:/PriorityUpdates.php?lang={$lang}&status=updated&count={$updatedCount}");
+            header("Location: " . app_path("/PriorityUpdates.php?lang={$lang}&status=updated&count={$updatedCount}"));
             exit();
         } catch (Throwable $exception) {
             mysqli_rollback($link);
@@ -114,10 +114,10 @@ include 'includes/template/head.php';
         <p><?= htmlspecialchars($t['priority_update_warning']) ?></p>
     </section>
 
-    <form method="post" action="/PriorityUpdates.php?lang=<?= urlencode($lang) ?>">
+    <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/PriorityUpdates.php?lang=<?= urlencode($lang) ?>">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['priority_update_token'], ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit" class="btn btn-primary"><?= htmlspecialchars($t['priority_update_submit']) ?></button>
-        <a class="btn btn-default" href="/requests.php?lang=<?= urlencode($lang) ?>"><?= htmlspecialchars($t['priority_update_cancel']) ?></a>
+        <a class="btn btn-default" href="<?= htmlspecialchars(app_path('')) ?>/requests.php?lang=<?= urlencode($lang) ?>"><?= htmlspecialchars($t['priority_update_cancel']) ?></a>
     </form>
 
     <?php if ($errorMessage !== '' || $wasUpdated): ?>

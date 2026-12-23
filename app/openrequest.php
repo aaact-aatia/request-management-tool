@@ -51,7 +51,7 @@ function fieldFlowActions(array $actions): string
 function renderBasicIntakeForm(array $hierarchy, array $t, string $langCode): void
 {
     ?>
-    <form method="post" action="/openrequest2.php?lang=<?= htmlspecialchars($langCode) ?>">
+    <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/openrequest2.php?lang=<?= htmlspecialchars($langCode) ?>">
         <p class="small text-muted"><?= htmlspecialchars($t['intake_instruction']) ?></p>
         <div class="form-group">
             <label for="basic-intake-selection">
@@ -114,7 +114,7 @@ include 'includes/template/head.php';
     </div>
     <?php else: ?>
     <div class="wb-frmvld fieldflow-enhanced">
-        <form method="post" action="/openrequest2.php?lang=<?= htmlspecialchars($langCode) ?>">
+        <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/openrequest2.php?lang=<?= htmlspecialchars($langCode) ?>">
             <p class="small text-muted"><?= htmlspecialchars($t['intake_instruction']) ?></p>
             <div
                 class="wb-fieldflow"

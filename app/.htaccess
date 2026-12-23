@@ -2,4 +2,4 @@
 Header set Cache-Control "private"
 </IfModule>
 
-ErrorDocument 404 /error-page.php
+DirectoryIndex index.php

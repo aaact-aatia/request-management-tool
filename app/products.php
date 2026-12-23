@@ -27,7 +27,7 @@ if ($_SESSION['lang'] === 'fr') {
 // Check if the user has the right priv's
 if (rmt_has_admin_access()) {
 } else {
-	$redirectPage = ($_SESSION['lang'] === 'fr') ? '/openrequest.php?status=accessdenied&lang=fr' : '/openrequest.php?status=accessdenied&lang=en';
+	$redirectPage = app_path(($_SESSION['lang'] === 'fr') ? '/openrequest.php?status=accessdenied&lang=fr' : '/openrequest.php?status=accessdenied&lang=en');
 	header("location:$redirectPage"); 
 	exit();
 }

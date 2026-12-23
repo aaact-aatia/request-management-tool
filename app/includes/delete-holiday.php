@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         
         <div class="form-group">
-            <form method="post" action="/includes/delete-holiday.php?id=<?= $id ?>&lang=<?= $lang ?>" class="form-inline">
+            <form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/delete-holiday.php?id=<?= $id ?>&lang=<?= $lang ?>" class="form-inline">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <button type="submit" class="btn btn-danger"><?= $t['yes_delete'] ?></button>
             </form>

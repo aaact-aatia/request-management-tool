@@ -44,7 +44,7 @@ if (canCloneRequests())
 }
 else
 {
-	header("location:/newrequest.php?lang={$_SESSION['lang']}&status=accessdenied"); 
+	header("Location: " . app_path("/newrequest.php?lang={$_SESSION['lang']}&status=accessdenied"));
 	exit();
 }
 
@@ -61,12 +61,12 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
 	$selection = rmt_validate_intake_selection($link, $catalogueid, $serviceid, $subserviceid);
 	if ($requestid <= 0 || $selection === null) {
-		header("Location: /clonerequest.php?lang={$_SESSION['lang']}&status=failed");
+		header("Location: " . app_path("/clonerequest.php?lang={$_SESSION['lang']}&status=failed"));
 		exit();
 	}
 	$sourceRequest = rmt_db_fetch_one($link, 'SELECT requestid FROM tbltriage WHERE id = ?', 'i', [$requestid]);
 	if (!$sourceRequest) {
-		header("Location: /clonerequest.php?lang={$_SESSION['lang']}&status=failed");
+		header("Location: " . app_path("/clonerequest.php?lang={$_SESSION['lang']}&status=failed"));
 		exit();
 	}
 
@@ -112,9 +112,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 		mysqli_stmt_close($closeStatement);
 	}
 
-	$editRequestUrl = '/editrequest.php?lang=' . urlencode($_SESSION['lang'])
+	$editRequestUrl = app_path('/editrequest.php?lang=' . urlencode($_SESSION['lang'])
 		. '&erid=' . urlencode(base64_encode((string) $newRequestId))
-		. '&reqid=' . urlencode('a11y-' . $newRequestid);
+		. '&reqid=' . urlencode('a11y-' . $newRequestid));
 	header("Location: {$editRequestUrl}");
 	exit();
 
@@ -150,7 +150,7 @@ else
 // Make sure ID is not empty
 if (empty($requestuid)) 
 {
-	header("location:/openrequest.php?lang={$_SESSION['lang']}&status=wrongid"); 
+	header("Location: " . app_path("/openrequest.php?lang={$_SESSION['lang']}&status=wrongid"));
 	exit();	
 }
 
@@ -175,7 +175,7 @@ include 'includes/template/header.php';
 
 
 
-        <form method="POST" action="/clonerequest.php?lang=<?= $_SESSION['lang'] ?>">
+        <form method="POST" action="<?= htmlspecialchars(app_path('')) ?>/clonerequest.php?lang=<?= $_SESSION['lang'] ?>">
             <input type="hidden" name="requestid" value="<?php echo $requestuid; ?>">
             <input type="hidden" name="toclose" value="<?php echo $toclose; ?>">
             <!-- Add other form fields here -->
@@ -295,7 +295,7 @@ include 'includes/template/scripts.php';
 
 }
 ?>
-<script src="/public/js/ajax-dropdowns.js"></script>
+<script src="<?= htmlspecialchars(app_path('')) ?>/public/js/ajax-dropdowns.js"></script>
 <?php
 // Close connection
 mysqli_close($link);

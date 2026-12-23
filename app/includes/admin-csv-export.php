@@ -9,7 +9,7 @@ $lang = (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fr'], true)) ? 
 $_SESSION['lang'] = $lang;
 
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang=$lang&status=accessdenied");
+	header("Location: " . app_path("/openrequest.php?lang=$lang&status=accessdenied"));
 	exit();
 }
 
@@ -19,7 +19,7 @@ $langFile = require("../lang/{$lang}.php");
 $table = isset($_GET['table']) ? $_GET['table'] : '';
 $csvTables = rmt_get_admin_csv_tables();
 if (!isset($csvTables[$table])) {
-	header("location:/openrequest.php?lang=$lang&status=invalid_table");
+	header("Location: " . app_path("/openrequest.php?lang=$lang&status=invalid_table"));
 	exit();
 }
 
@@ -75,7 +75,7 @@ foreach ($columns as $column) {
 $sql = "SELECT " . implode(', ', $selectColumns) . " FROM `$table` ORDER BY $orderBy";
 $result = mysqli_query($link, $sql);
 if (!$result) {
-	header("location:/openrequest.php?lang=$lang&status=import_failed");
+	header("Location: " . app_path("/openrequest.php?lang=$lang&status=import_failed"));
 	exit();
 }
 

@@ -10,7 +10,7 @@ $is_french = ($lang === 'fr');
 
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest-" . $lang . ".php?status=accessdenied"); 
+	header("Location: " . app_path("/openrequest-") . $lang . ".php?status=accessdenied");
 	exit();
 }
 
@@ -26,7 +26,7 @@ $csrfToken = rmt_csrf_token('status');
 // Process the edit product form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('status', (string) ($_POST['csrf_token'] ?? ''))) {
-		header("location:/status.php?lang={$lang}&status=failed");
+		header("Location: " . app_path("/status.php?lang={$lang}&status=failed"));
 		exit();
 	}
 
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	$isResolved = filter_var($_POST['is_resolved'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 1]]);
 	
 	if ($productid <= 0 || $snameen === '' || $snamefr === '' || $isResolved === false) {
-		header("location:/status.php?lang={$lang}&status=failed");
+		header("Location: " . app_path("/status.php?lang={$lang}&status=failed"));
 		exit();
 	}
 	
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/status.php?lang={$lang}&status=success");
+	header("Location: " . app_path("/status.php?lang={$lang}&status=success"));
 	exit();
 }
 
@@ -66,7 +66,7 @@ if ($row2) {
 		<h2 class="modal-title"><?php echo $title ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/edit-status.php?id=<?php echo $row2['id'] ?>&lang=<?php echo $lang ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/edit-status.php?id=<?php echo $row2['id'] ?>&lang=<?php echo $lang ?>">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<div class="form-group">
 			<label for="pnameen"><span class="field-name"><?php echo $label_en ?> <strong>(<?php echo $required_label ?>)</strong></span></label>

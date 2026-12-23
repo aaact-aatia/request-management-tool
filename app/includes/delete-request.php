@@ -15,13 +15,13 @@ $lang = $_SESSION['lang'] ?? 'en';
 
 // Check if the user has the right privileges
 if (!rmt_has_admin_access()) {
-	header("location:/openrequest.php?lang=$lang&status=accessdenied"); 
+	header("Location: " . app_path("/openrequest.php?lang=$lang&status=accessdenied"));
 	exit();
 }
 
 // Check if ID parameter exists
 if (!isset($_GET['id']) || empty($_GET['id'])) {
-	header("location:/requests.php?lang=$lang&status=error");
+	header("Location: " . app_path("/requests.php?lang=$lang&status=error"));
 	exit();
 }
 
@@ -52,7 +52,7 @@ $t = $translations[$lang];
 // Process the delete form
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 	if (!rmt_csrf_token_is_valid('request-delete', (string) ($_POST['csrf_token'] ?? '')) || $requestuid <= 0) {
-		header("location:/requests.php?lang=$lang&status=error");
+		header("Location: " . app_path("/requests.php?lang=$lang&status=error"));
 		exit();
 	}
 
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 	mysqli_stmt_close($statement);
 	
 	// Now redirect
-	header("location:/requests.php?lang=$lang&status=dsuccess");
+	header("Location: " . app_path("/requests.php?lang=$lang&status=dsuccess"));
 	exit();
 }
 
@@ -78,7 +78,7 @@ if ($request) {
 		<h2 class="modal-title"><?php echo htmlspecialchars($t['delete_title']); ?> - a11y-<?php echo htmlspecialchars($requestid); ?></h2>
 	</header>
 	<div class="modal-body">
-		<form method="post" action="/includes/delete-request.php?id=<?php echo (int) $request['id']; ?>">
+		<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/delete-request.php?id=<?php echo (int) $request['id']; ?>">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 		<p tabindex="0"><?php echo htmlspecialchars($t['confirm_message']); ?></p>
 		<div class="form-group form-buttons">

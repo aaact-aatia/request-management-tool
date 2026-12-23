@@ -29,7 +29,7 @@ if ($lang === 'fr') {
 }
 
 if (!canEditRequests()) {
-	header("location:/newrequest.php?lang=$lang&status=accessdenied");
+	header("Location: " . app_path("/newrequest.php?lang=$lang&status=accessdenied"));
 	exit();
 }
 
@@ -37,7 +37,7 @@ if (!canEditRequests()) {
 $requestuid = !empty($_GET['erid']) ? base64_decode($_GET['erid']) : getGetValue('id');
 
 if (empty($requestuid)) {
-	header("location:/openrequest.php?lang=$lang&status=wrongid");
+	header("Location: " . app_path("/openrequest.php?lang=$lang&status=wrongid"));
 	exit();
 }
 
@@ -387,13 +387,13 @@ include 'includes/template/head.php';
 			);
 
 			if ($requestContactId <= 0 || !in_array((string)$requestContactId, $teamIds, true)) {
-				header("location:/requests.php?lang=$lang&status=accessdenied");
+				header("Location: " . app_path("/requests.php?lang=$lang&status=accessdenied"));
 				exit();
 			}
 		} elseif ($effectiveAtype === 5 && !$isAdministrativeAccess) {
 			$effectiveEmployeeId = getEffectiveEmployeeUserId($link);
 			if ((int)($row['workerid'] ?? 0) !== $effectiveEmployeeId) {
-				header("location:/requests.php?lang=$lang&status=accessdenied");
+				header("Location: " . app_path("/requests.php?lang=$lang&status=accessdenied"));
 				exit();
 			}
 		}
@@ -749,7 +749,7 @@ include 'includes/template/head.php';
 			$catalogueSurvey = $catalogueSurveyResult ? mysqli_fetch_assoc($catalogueSurveyResult) : null;
 			$surveyEnabled = ((int) ($catalogueSurvey['survey'] ?? 0) === 1);
 			$encodedRequestId = base64_encode((string)$requestuid);
-			$returnToEdit = rawurlencode('/editrequest.php?lang=' . $lang . '&id=' . (int)$row['id']);
+			$returnToEdit = rawurlencode(app_path('/editrequest.php?lang=' . $lang . '&id=' . (int)$row['id']));
 			?>
 			<?php if ($isResolvedStatus): ?>
 				<h2><?php echo $t['resolved_email_status']; ?></h2>

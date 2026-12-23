@@ -65,6 +65,7 @@ The application uses environment variables for configuration. Before running the
 
    # Application Configuration
    PORT=8080                      # Local development port
+   APP_BASE_PATH=/rmt-ogd         # Public application path
 
    # Timezone Configuration
    TZ=America/New_York            # Required for SLA calculations
@@ -89,8 +90,8 @@ The application is containerized using Docker for consistent development environ
    - Initialize MySQL from schema, reference data, session storage, and the selected seed profile (first run only)
 
 2. **Access the application:**
-    - Open your browser to `http://localhost:${PORT}`.
-    - Example local URL: `http://localhost:8080`
+    - Open your browser to `http://localhost:${PORT}${APP_BASE_PATH}/`.
+    - Example local URL: `http://localhost:8080/rmt-ogd/`
 
 3. **View logs:**
    ```bash
@@ -189,6 +190,8 @@ The `docker-compose.yml` defines two services:
 
 - **web**: PHP 8.5 with Apache, includes mysqli extension and Composer
 - **db**: MySQL 5.7 database with persistent volume storage
+
+Apache exposes the application below `APP_BASE_PATH` instead of at the domain root. `APP_BASE_URL` remains the externally visible origin when absolute URLs are required, while `APP_BASE_PATH` controls the application route. For the default value, request URLs should begin with `/rmt-ogd/`.
 
 ### Database Connection
 

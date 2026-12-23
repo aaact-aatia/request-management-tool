@@ -28,7 +28,7 @@ if ($_SESSION['lang'] === 'fr') {
 // Check if the user has the right priv's
 if (!rmt_has_admin_access()) {
 	$redirectPage = ($_SESSION['lang'] === 'fr') ? 'openrequest-fr.php' : 'openrequest-en.php';
-	header("location:/{$redirectPage}?status=accessdenied"); 
+	header("Location: " . app_path("/{$redirectPage}?status=accessdenied"));
 	exit();
 }
 
@@ -210,7 +210,7 @@ include 'includes/template/head.php';
 							} ?>
 							</td>					
 							<td>
-								<a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/edit-catalogue.php?id=<?php echo $row['id'];?>"><?= htmlspecialchars($langFile['edit_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($langFile['catalogue_item_label']) ?></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/delete-catalogue.php?id=<?php echo $row['id'];?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['delete_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($langFile['catalogue_item_label']) ?></a> <a class="btn btn-primary btn-block" href="/catalogue-mgmt.php?id=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['catalogue_view_services']) ?></a>
+								<a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/edit-catalogue.php?id=<?php echo $row['id'];?>"><?= htmlspecialchars($langFile['edit_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($langFile['catalogue_item_label']) ?></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/delete-catalogue.php?id=<?php echo $row['id'];?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['delete_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($langFile['catalogue_item_label']) ?></a> <a class="btn btn-primary btn-block" href="<?= htmlspecialchars(app_path('')) ?>/catalogue-mgmt.php?id=<?php echo $catalogueid ?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['catalogue_view_services']) ?></a>
 							</td>
 						</tr>
 					<?php } ?>

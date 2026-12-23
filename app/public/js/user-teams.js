@@ -6,7 +6,7 @@
 	var accountType = document.getElementById('accounttype');
 	var teamBoxes = document.querySelectorAll('.team-option');
 	var reportsToManager = document.getElementById('reports-to-manager');
-	var userForm = document.querySelector('form[action="/includes/add-users.php"]');
+	var userForm = document.querySelector('form[action$="/includes/add-users.php"]');
 	var submitButton = userForm ? userForm.querySelector('button[type="submit"]') : null;
 	var busyStatus = userForm ? userForm.querySelector('[data-add-user-status]') : null;
 	var originalButtonLabel = submitButton ? submitButton.textContent : '';
