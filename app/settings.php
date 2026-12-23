@@ -15,6 +15,7 @@ if (!isset($_SESSION['lang'])) {
 
 // Load language file
 $langFile = require("lang/{$_SESSION['lang']}.php");
+require_once('includes/csrf.php');
 
 // Grab HTTPS check
 require('includes/httpscheck.php');
@@ -76,8 +77,8 @@ include 'includes/template/head.php';
 			?>
 			
 			<?php
-			// Show account type switcher only for superadmin
-			if (rmt_is_superadmin_identity()) {
+			// Account type testing is intentionally unavailable in production.
+			if (rmt_can_test_account_types()) {
 				// Get account types from database
 				$accountTypes = [];
 				$result = mysqli_query($link, "SELECT id, nameen, namefr FROM tblaccounttype WHERE status = 1 ORDER BY id ASC");
@@ -96,6 +97,7 @@ include 'includes/template/head.php';
 			</div>
 			
 			<form method="post" action="includes/switch-account-type.php">
+				<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(rmt_csrf_token('account-type-switch'), ENT_QUOTES, 'UTF-8') ?>">
 				<div class="form-group">
 					<label for="test_atype"><span class="field-name"><?= $_SESSION['lang'] == 'fr' ? 'Type de compte de test' : 'Test Account Type' ?> <strong>(<?= htmlspecialchars($langFile['required']) ?>)</strong></span></label>
 					<select class="form-control" id="test_atype" name="test_atype" required>

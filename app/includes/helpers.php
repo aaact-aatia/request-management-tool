@@ -23,6 +23,13 @@ if (!function_exists('rmt_is_superadmin_identity')) {
     }
 }
 
+if (!function_exists('rmt_can_test_account_types')) {
+    function rmt_can_test_account_types(): bool
+    {
+        return rmt_is_superadmin_identity() && !app_is_production();
+    }
+}
+
 if (!function_exists('rmt_has_superadmin_access')) {
     function rmt_has_superadmin_access(): bool
     {

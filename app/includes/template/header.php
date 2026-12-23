@@ -10,6 +10,7 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath(__FILE__) === realpath((strin
  */
 
 require_once(__DIR__ . '/../config.php');
+require_once(__DIR__ . '/../csrf.php');
 
 $config = get_app_config();
 $langCode = $_SESSION['lang'] ?? 'en';
@@ -415,6 +416,7 @@ if (!empty($_SESSION['pid'])):
 
 				?>
 				<form method="post" action="<?= htmlspecialchars(app_path('')) ?>/includes/switch-account-type.php" style="display: inline; margin-left: .5em;">
+					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(rmt_csrf_token('account-type-switch'), ENT_QUOTES, 'UTF-8') ?>">
 					<button type="submit" name="reset_atype" value="1" class="btn btn-link">
 						<?= $langCode === 'fr' ? 'Réinitialiser au super administrateur' : 'Reset to Super Admin' ?>
 					</button>
