@@ -83,7 +83,7 @@ include 'includes/template/head.php';
 			<section class="alert alert-success">
 				<h2><?= htmlspecialchars($langFile['success_heading']) ?></h2>
 				<ul>
-					<li><?= htmlspecialchars(sprintf($langFile['admin_csv_import_success'] ?? 'Imported %d record(s)', $_GET['count'] ?? 0)) ?></li>
+					<li><?= htmlspecialchars(sprintf($langFile['admin_csv_import_success'] ?? 'Inserted %d record(s); skipped %d duplicate record(s)', (int) ($_GET['count'] ?? 0), (int) ($_GET['skipped'] ?? 0))) ?></li>
 				</ul>
 			</section>
 			<?php
@@ -92,7 +92,7 @@ include 'includes/template/head.php';
 			<section class="alert alert-warning">
 				<h2><?= htmlspecialchars($langFile['warning_heading'] ?? 'Warning') ?></h2>
 				<ul>
-					<li><?= htmlspecialchars(sprintf($langFile['admin_csv_import_partial'] ?? 'Imported %d record(s) with %d error(s)', $_GET['ok'] ?? 0, $_GET['fail'] ?? 0)) ?></li>
+					<li><?= htmlspecialchars(sprintf($langFile['admin_csv_import_partial'] ?? 'Inserted %d record(s); %d failed; skipped %d duplicate record(s)', (int) ($_GET['ok'] ?? 0), (int) ($_GET['fail'] ?? 0), (int) ($_GET['skipped'] ?? 0))) ?></li>
 				</ul>
 			</section>
 			<?php
