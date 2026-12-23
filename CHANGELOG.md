@@ -457,6 +457,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([9ba6e3a](https://github.com/aaact-aatia/request-management-tool/commit/9ba6e3ab033406e15066502b1aa9563472d4a060))
 
+- Regenerate CHANGELOG.md [skip ci] ([2d4bef2](https://github.com/aaact-aatia/request-management-tool/commit/2d4bef28dbd8bef61bf8514291ca0ff8c90453b6))
+
 
 ### Fixed
 
@@ -733,6 +735,14 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Distinguish prefixed application URLs ([cc57685](https://github.com/aaact-aatia/request-management-tool/commit/cc5768566b0c127afe775ca9e9403f069b6c1605))
 
 - Disable account type testing in production ([b723c2f](https://github.com/aaact-aatia/request-management-tool/commit/b723c2f8047e19989266c82d4f42b9a6a0f77d1c))
+
+- Repair admin CSV export and import ([55d74bd](https://github.com/aaact-aatia/request-management-tool/commit/55d74bda85598d1073da49193264d2bfe555a005))
+
+- Tighten CSV import validation ([415233c](https://github.com/aaact-aatia/request-management-tool/commit/415233c67789b9aa4617229a54355845aabf416a))
+
+- Report skipped CSV import rows ([a900460](https://github.com/aaact-aatia/request-management-tool/commit/a9004606505d7bc8a7cd31c393692730eaf6725e))
+
+- Load shared holiday import messages ([ebdb114](https://github.com/aaact-aatia/request-management-tool/commit/ebdb1144a1372f4f06569678c5b1a7d1159a7085))
 
 
 ### Other
