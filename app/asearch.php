@@ -719,7 +719,10 @@ include 'includes/template/head.php';
 			<?php
 			} else {
 			?>
-			<script>location.replace("<?= htmlspecialchars(app_path('/asearch.php?lang=' . $_SESSION['lang'] . '&status=noresults')) ?>"); </script>
+			<script>location.replace(<?= json_encode(
+				app_path('/asearch.php?lang=' . $_SESSION['lang'] . '&status=noresults'),
+				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+			) ?>); </script>
 			<?php
 			}
 			}
