@@ -126,14 +126,20 @@ if ($existingTeam) {
 			<select class="form-control full-width" id="team_lead_user_id" name="team_lead_user_id" aria-describedby="team-lead-hint">
 				<option value=""><?php echo $lang_code === 'en' ? 'None assigned' : 'Aucun assigné'; ?></option>
 				<?php
-				$leadSql = "SELECT id, firstname, lastname, atype FROM tblusers WHERE atype IN (3, 4) AND status = 1 ORDER BY firstname ASC, lastname ASC";
+				$currentLeadId = (int)($row2['team_lead_user_id'] ?? 0);
+				$leadSql = "SELECT id, firstname, lastname, atype, status FROM tblusers"
+					. " WHERE (atype IN (3, 4) AND status = 1)"
+					. ($currentLeadId > 0 ? " OR id = " . $currentLeadId : '')
+					. " ORDER BY firstname ASC, lastname ASC";
 				$leadResult = rmt_admin_query($link, $leadSql);
 				while ($leadRow = rmt_result_fetch_array($leadResult)) {
 					$leadId = (int)$leadRow['id'];
-					$currentLeadId = (int)($row2['team_lead_user_id'] ?? 0);
-					$roleName = (int)$leadRow['atype'] === 3
-						? ($lang_code === 'fr' ? 'gestionnaire' : 'manager')
-						: ($lang_code === 'fr' ? 'chef d\'équipe' : 'team lead');
+					$isEligible = in_array((int)$leadRow['atype'], [3, 4], true) && (int)$leadRow['status'] === 1;
+					$roleName = !$isEligible
+						? ($lang_code === 'fr' ? 'affectation existante non disponible' : 'existing unavailable assignment')
+						: ((int)$leadRow['atype'] === 3
+							? ($lang_code === 'fr' ? 'gestionnaire' : 'manager')
+							: ($lang_code === 'fr' ? 'chef d\'équipe' : 'team lead'));
 				?>
 					<option value="<?php echo $leadId; ?>"<?php if ($leadId === $currentLeadId) echo ' selected'; ?>><?php echo htmlspecialchars($leadRow['firstname'] . ' ' . $leadRow['lastname'] . ' (' . $roleName . ')'); ?></option>
 				<?php

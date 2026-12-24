@@ -184,25 +184,10 @@ fputcsv($output, [''], ',', '"', '');  // Empty line for readability
 // Output column headers
 fputcsv($output, $columns, ',', '"', '');
 
-$eligibleTeamLeadIds = [];
-if ($table === 'tblteams') {
-	$eligibleLeadResult = mysqli_query($link, 'SELECT id FROM tblusers WHERE atype IN (3, 4) AND status = 1');
-	if ($eligibleLeadResult) {
-		while ($eligibleLead = mysqli_fetch_assoc($eligibleLeadResult)) {
-			$eligibleTeamLeadIds[(int) $eligibleLead['id']] = true;
-		}
-	}
-}
-
 // Output data rows
 while ($row = mysqli_fetch_assoc($result)) {
 	$line = [];
 	foreach ($columns as $column) {
-		if ($table === 'tblteams' && $column === 'team_lead_user_id' && $row[$column] !== null) {
-			$leadId = (int) $row[$column];
-			$line[] = isset($eligibleTeamLeadIds[$leadId]) ? $leadId : '';
-			continue;
-		}
 		$line[] = $row[$column];
 	}
 	fputcsv($output, $line, ',', '"', '');
