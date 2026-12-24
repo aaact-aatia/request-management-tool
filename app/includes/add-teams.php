@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	
 	// Validate team lead if provided
 	if (!$noerror && $teamLeadUserId > 0) {
-		if (!rmt_db_fetch_one($link, 'SELECT id FROM tblusers WHERE id = ? AND atype = 4 AND status = 1 LIMIT 1', 'i', [$teamLeadUserId])) {
+		if (!rmt_db_fetch_one($link, 'SELECT id FROM tblusers WHERE id = ? AND atype IN (3, 4) AND status = 1 LIMIT 1', 'i', [$teamLeadUserId])) {
 			$noerror = true;
 		}
 	}
@@ -73,8 +73,8 @@ $translations = [
 		'team_email' => 'Team email:',
 		'reply_to_id' => 'GC Notify reply-to ID:',
 		'reply_to_id_hint' => 'Optional. Use the ID from GC Notify Settings. Blank uses the global default.',
-		'team_lead' => 'Team Lead:',
-		'team_lead_hint' => 'Optional: The person responsible for day-to-day team operations.',
+		'team_lead' => 'Manager or Team Lead:',
+		'team_lead_hint' => 'Optional. Select an active manager or team lead responsible for day-to-day team operations.',
 		'none_assigned' => 'None assigned',
 		'required' => '(required)',
 		'add_button' => 'Add'
@@ -86,8 +86,8 @@ $translations = [
 		'team_email' => 'Courriel de l\'équipe:',
 		'reply_to_id' => 'ID de réponse GC Notify :',
 		'reply_to_id_hint' => 'Facultatif. Utilisez l\'ID des paramètres GC Notify. Vide utilise la valeur globale.',
-		'team_lead' => 'Chef d\'équipe:',
-		'team_lead_hint' => 'Optionnel: La personne responsable des opérations quotidiennes de l\'équipe.',
+		'team_lead' => 'Gestionnaire ou chef d\'équipe :',
+		'team_lead_hint' => 'Facultatif. Sélectionnez un gestionnaire ou un chef d\'équipe actif responsable des opérations quotidiennes de l\'équipe.',
 		'none_assigned' => 'Aucun assigné',
 		'required' => '(requis)',
 		'add_button' => 'Ajouter'
@@ -122,19 +122,22 @@ $t = $translations[$lang_code];
 		</div>
 		<div class="form-group">
 			<label for="team_lead_user_id"><span class="field-name"><?= htmlspecialchars($t['team_lead']) ?></span></label>
-			<select class="form-control" id="team_lead_user_id" name="team_lead_user_id">
+			<select class="form-control" id="team_lead_user_id" name="team_lead_user_id" aria-describedby="team-lead-hint">
 				<option value=""><?= htmlspecialchars($t['none_assigned']) ?></option>
 				<?php
-				$leadSql = "SELECT id, firstname, lastname FROM tblusers WHERE atype='4' AND status='1' ORDER BY firstname ASC, lastname ASC";
+				$leadSql = "SELECT id, firstname, lastname, atype FROM tblusers WHERE atype IN (3, 4) AND status = 1 ORDER BY firstname ASC, lastname ASC";
 				$leadResult = rmt_admin_query($link, $leadSql);
 				while ($leadRow = rmt_result_fetch_array($leadResult)) {
+					$roleName = (int)$leadRow['atype'] === 3
+						? ($lang_code === 'fr' ? 'gestionnaire' : 'manager')
+						: ($lang_code === 'fr' ? 'chef d\'équipe' : 'team lead');
 				?>
-					<option value="<?= (int)$leadRow['id'] ?>"><?= htmlspecialchars($leadRow['firstname'] . ' ' . $leadRow['lastname']) ?></option>
+					<option value="<?= (int)$leadRow['id'] ?>"><?= htmlspecialchars($leadRow['firstname'] . ' ' . $leadRow['lastname'] . ' (' . $roleName . ')') ?></option>
 				<?php
 				}
 				?>
 			</select>
-			<p class="small"><?= htmlspecialchars($t['team_lead_hint']) ?></p>
+			<p class="small" id="team-lead-hint"><?= htmlspecialchars($t['team_lead_hint']) ?></p>
 		</div>
 
 		<div class="form-group form-buttons">

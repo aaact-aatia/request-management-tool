@@ -169,8 +169,8 @@ if ($table === 'tblusers') {
 
 if ($table === 'tblteams') {
 	fputcsv($output, [''], ',', '"', '');  // Empty line
-	fputcsv($output, ['# Team Lead ID Reference:'], ',', '"', '');
-	$leadSql = "SELECT id, CONCAT(firstname, ' ', lastname) as name FROM tblusers WHERE atype = 4 ORDER BY lastname, firstname";
+	fputcsv($output, ['# Manager or Team Lead ID Reference:'], ',', '"', '');
+	$leadSql = "SELECT id, CONCAT(firstname, ' ', lastname) as name FROM tblusers WHERE atype IN (3, 4) AND status = 1 ORDER BY lastname, firstname";
 	$leadResult = mysqli_query($link, $leadSql);
 	if ($leadResult) {
 		while ($lead = mysqli_fetch_assoc($leadResult)) {
