@@ -220,6 +220,21 @@ while (($row = fgetcsv($handle, 0, ',', '"', '')) !== false) {
 		$nameEn = trim((string)($assoc['nameen'] ?? ''));
 		$nameFr = trim((string)($assoc['namefr'] ?? ''));
 		$teamEmail = trim((string)($assoc['email'] ?? ''));
+		$teamLeadUserId = trim((string)($assoc['team_lead_user_id'] ?? ''));
+
+		if ($teamLeadUserId !== '') {
+			$validatedTeamLeadId = filter_var($teamLeadUserId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			if ($validatedTeamLeadId === false || !rmt_db_fetch_one(
+				$link,
+				'SELECT id FROM tblusers WHERE id = ? AND atype IN (3, 4) AND status = 1 LIMIT 1',
+				'i',
+				[$validatedTeamLeadId]
+			)) {
+				$failCount++;
+				$errorDetails[] = 'Invalid team lead user ID; expected an active manager or team lead.';
+				continue;
+			}
+		}
 
 		if (!array_key_exists('contactname', $assoc) || trim((string)$assoc['contactname']) === '') {
 			$assoc['contactname'] = ($nameEn !== '') ? $nameEn : (($nameFr !== '') ? $nameFr : 'Team Contact');

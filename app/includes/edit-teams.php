@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 
 	// Validate team lead if provided
 	if (!$noerror && $teamLeadUserId > 0) {
-		if (!rmt_db_fetch_one($link, 'SELECT id FROM tblusers WHERE id = ? AND atype = 4 AND status = 1 LIMIT 1', 'i', [$teamLeadUserId])) {
+		if (!rmt_db_fetch_one($link, 'SELECT id FROM tblusers WHERE id = ? AND atype IN (3, 4) AND status = 1 LIMIT 1', 'i', [$teamLeadUserId])) {
 			$noerror = true;
 		}
 	}
@@ -100,22 +100,25 @@ if ($existingTeam) {
 			<p class="small"><?php echo $lang_code === 'en' ? 'Optional. Use the ID from GC Notify Settings. Blank uses the global default.' : 'Facultatif. Utilisez l\'ID des paramètres GC Notify. Vide utilise la valeur globale.'; ?></p>
 		</div>
 		<div class="form-group">
-			<label for="team_lead_user_id"><span class="field-name"><?php echo $lang_code === 'en' ? 'Team Lead' : 'Chef d\'équipe'; ?>:</span></label>
-			<select class="form-control full-width" id="team_lead_user_id" name="team_lead_user_id">
+			<label for="team_lead_user_id"><span class="field-name"><?php echo $lang_code === 'en' ? 'Manager or Team Lead' : 'Gestionnaire ou chef d\'équipe'; ?>:</span></label>
+			<select class="form-control full-width" id="team_lead_user_id" name="team_lead_user_id" aria-describedby="team-lead-hint">
 				<option value=""><?php echo $lang_code === 'en' ? 'None assigned' : 'Aucun assigné'; ?></option>
 				<?php
-				$leadSql = "SELECT id, firstname, lastname FROM tblusers WHERE atype='4' AND status='1' ORDER BY firstname ASC, lastname ASC";
+				$leadSql = "SELECT id, firstname, lastname, atype FROM tblusers WHERE atype IN (3, 4) AND status = 1 ORDER BY firstname ASC, lastname ASC";
 				$leadResult = rmt_admin_query($link, $leadSql);
 				while ($leadRow = rmt_result_fetch_array($leadResult)) {
 					$leadId = (int)$leadRow['id'];
 					$currentLeadId = (int)($row2['team_lead_user_id'] ?? 0);
+					$roleName = (int)$leadRow['atype'] === 3
+						? ($lang_code === 'fr' ? 'gestionnaire' : 'manager')
+						: ($lang_code === 'fr' ? 'chef d\'équipe' : 'team lead');
 				?>
-					<option value="<?php echo $leadId; ?>"<?php if ($leadId === $currentLeadId) echo ' selected'; ?>><?php echo htmlspecialchars($leadRow['firstname'] . ' ' . $leadRow['lastname']); ?></option>
+					<option value="<?php echo $leadId; ?>"<?php if ($leadId === $currentLeadId) echo ' selected'; ?>><?php echo htmlspecialchars($leadRow['firstname'] . ' ' . $leadRow['lastname'] . ' (' . $roleName . ')'); ?></option>
 				<?php
 				}
 				?>
 			</select>
-			<p class="small"><?php echo $lang_code === 'en' ? 'The person responsible for day-to-day team operations.' : 'La personne responsable des opérations quotidiennes de l\'équipe.'; ?></p>
+			<p class="small" id="team-lead-hint"><?php echo $lang_code === 'en' ? 'Optional. Select an active manager or team lead responsible for day-to-day team operations.' : 'Facultatif. Sélectionnez un gestionnaire ou un chef d\'équipe actif responsable des opérations quotidiennes de l\'équipe.'; ?></p>
 		</div>
 		<div class="form-group form-buttons">
 			<button type="submit" class="btn btn-default"><?php echo $lang_code === 'en' ? 'Save' : 'Sauvegarder'; ?></button>
