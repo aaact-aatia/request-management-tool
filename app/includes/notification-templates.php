@@ -297,6 +297,11 @@ function rmt_notification_user_can_manage_team(mysqli $link, int $teamId): bool 
     $atype = (int) ($_SESSION['atype'] ?? 0);
 
     if ($atype === 3) {
+        if (isRoleTestMode() && !empty($_SESSION['test_team_ids'])) {
+            $testTeamIds = array_values(array_filter(array_map('intval', explode(',', (string) $_SESSION['test_team_ids']))));
+            return in_array($teamId, $testTeamIds, true);
+        }
+
         $managedTeams = $_SESSION['team'] ?? [];
         if (is_array($managedTeams) && in_array((string) $teamId, $managedTeams, true)) {
             return true;
@@ -384,12 +389,18 @@ function rmt_notification_manageable_teams(mysqli $link): array {
     $teams = [];
 
     if ($atype === 3) {
-        $managedTeamIds = array_values(array_filter(array_map('intval', (array) ($_SESSION['team'] ?? []))));
+        $managedTeamIds = isRoleTestMode() && !empty($_SESSION['test_team_ids'])
+            ? array_values(array_filter(array_map('intval', explode(',', (string) $_SESSION['test_team_ids']))))
+            : array_values(array_filter(array_map('intval', (array) ($_SESSION['team'] ?? []))));
         foreach ($managedTeamIds as $teamId) {
             $row = rmt_db_fetch_one($link, 'SELECT id, nameen, namefr FROM tblteams WHERE id = ? AND status = 1 LIMIT 1', 'i', [$teamId]);
             if ($row !== null) {
                 $teams[] = ['id' => (int) $row['id'], 'nameen' => $row['nameen'], 'namefr' => $row['namefr']];
             }
+        }
+
+        if (isRoleTestMode() && !empty($_SESSION['test_team_ids'])) {
+            return $teams;
         }
 
         $statement = rmt_db_execute(

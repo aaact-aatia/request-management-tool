@@ -28,6 +28,24 @@ $existingTeam = $contactid > 0
 	? rmt_db_fetch_one($link, 'SELECT * FROM tblteams WHERE id = ?', 'i', [$contactid])
 	: null;
 
+if (!rmt_has_admin_access() && $existingTeam !== null) {
+	$atype = (int) ($_SESSION['atype'] ?? 0);
+	$sessionTeamIds = array_values(array_filter(array_map('intval', (array) ($_SESSION['team'] ?? []))));
+	$currentUserId = filter_var($_SESSION['pid'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+	$isOwnedTeam = in_array($contactid, $sessionTeamIds, true)
+		|| (int) ($existingTeam['team_lead_user_id'] ?? 0) === $currentUserId;
+
+	if (isRoleTestMode() && !empty($_SESSION['test_team_ids'])) {
+		$testTeamIds = array_values(array_filter(array_map('intval', explode(',', (string) $_SESSION['test_team_ids']))));
+		$isOwnedTeam = in_array($contactid, $testTeamIds, true);
+	}
+
+	if (!$isOwnedTeam || !in_array($atype, [3, 4], true)) {
+		header("Location: " . app_path("/openrequest.php?lang={$lang_code}&status=accessdenied"));
+		exit();
+	}
+}
+
 // Process the edit team form
 if ($_SERVER['REQUEST_METHOD']=='POST'){
 	if (!rmt_csrf_token_is_valid('teams', (string) ($_POST['csrf_token'] ?? ''))) {
@@ -44,11 +62,15 @@ if ($_SERVER['REQUEST_METHOD']=='POST'){
 	$updatedby = filter_var($_SESSION['pid'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
 	$noerror = $existingTeam === null || $contactid <= 0 || $teamnameen === '' || $teamnamefr === '' || !filter_var($teamemail, FILTER_VALIDATE_EMAIL) || $updatedby <= 0;
 
-	// Validate team lead if provided
-	if (!$noerror && $teamLeadUserId > 0) {
+	// Validate team lead changes if provided.
+	$currentLeadId = (int) ($existingTeam['team_lead_user_id'] ?? 0);
+	$isChangingLead = $teamLeadUserId !== $currentLeadId;
+	if (!$noerror && $isChangingLead && $teamLeadUserId > 0) {
 		if (!rmt_db_fetch_one($link, 'SELECT id FROM tblusers WHERE id = ? AND atype IN (3, 4) AND status = 1 LIMIT 1', 'i', [$teamLeadUserId])) {
 			$noerror = true;
 		}
+	} elseif (!$noerror && $isChangingLead && !rmt_has_admin_access()) {
+		$noerror = true;
 	}
 	
 	// If error detected send user back to modal dialog
