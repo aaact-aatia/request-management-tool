@@ -191,6 +191,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Serve RMT from configurable base path ([1e8d0d6](https://github.com/aaact-aatia/request-management-tool/commit/1e8d0d6a443cfda1d554e9875881eba2722bff87))
 
+- Allow managers as team leads ([db7aae3](https://github.com/aaact-aatia/request-management-tool/commit/db7aae3418e85022acfa5bf581cd3cd8c1ab8b85))
+
 
 ### Build
 
@@ -458,6 +460,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Regenerate CHANGELOG.md [skip ci] ([9ba6e3a](https://github.com/aaact-aatia/request-management-tool/commit/9ba6e3ab033406e15066502b1aa9563472d4a060))
 
 - Regenerate CHANGELOG.md [skip ci] ([2d4bef2](https://github.com/aaact-aatia/request-management-tool/commit/2d4bef28dbd8bef61bf8514291ca0ff8c90453b6))
+
+- Regenerate CHANGELOG.md [skip ci] ([f3fc878](https://github.com/aaact-aatia/request-management-tool/commit/f3fc8789967a99d6825b1b95a37e612211b56ab5))
 
 
 ### Fixed
@@ -743,6 +747,14 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Report skipped CSV import rows ([a900460](https://github.com/aaact-aatia/request-management-tool/commit/a9004606505d7bc8a7cd31c393692730eaf6725e))
 
 - Load shared holiday import messages ([ebdb114](https://github.com/aaact-aatia/request-management-tool/commit/ebdb1144a1372f4f06569678c5b1a7d1159a7085))
+
+- Grant manager team-lead template access ([043a28b](https://github.com/aaact-aatia/request-management-tool/commit/043a28b59c1b642407b5082f0e5678a18d3e1261))
+
+- Load helpers for team CSV validation ([8c9e94d](https://github.com/aaact-aatia/request-management-tool/commit/8c9e94dc5da4352929cb75c5fc9585b31484286b))
+
+- Enforce manager team lead permissions ([ad460d0](https://github.com/aaact-aatia/request-management-tool/commit/ad460d0b19a80b183e35d28e9847e385e610f5fd))
+
+- Preserve existing team lead assignments ([19b144a](https://github.com/aaact-aatia/request-management-tool/commit/19b144a2aececd39a15950e6ef518e2be2881603))
 
 
 ### Other
