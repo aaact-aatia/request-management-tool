@@ -524,6 +524,7 @@ return [
     'gcnotify_log_results' => 'Delivery attempts',
     'gcnotify_log_empty' => 'No GC Notify delivery attempts match these filters.',
     'gcnotify_log_count' => '%d delivery attempts found.',
+    'gcnotify_log_group_count' => '%d request notification batches found.',
     'gcnotify_log_table_region' => 'GC Notify delivery attempts table, scroll horizontally if needed',
     'gcnotify_log_caption' => 'GC Notify delivery attempts, newest first',
     'gcnotify_log_date' => 'Date and time',
@@ -550,6 +551,14 @@ return [
     'gcnotify_log_status_missing_api_key' => 'Missing API key',
     'gcnotify_log_status_missing_configuration' => 'Missing configuration',
     'gcnotify_log_status_redirect_skipped' => 'Redirect skipped',
+    'gcnotify_log_all_sent' => 'All sent',
+    'gcnotify_log_all_failed' => 'All failed',
+    'gcnotify_log_partial' => 'Partially sent',
+    'gcnotify_log_attempt_summary' => '%d attempts: %d sent, %d not sent',
+    'gcnotify_log_open_group' => 'Open delivery attempt details',
+    'gcnotify_log_group_caption' => 'Recipient attempts for request %s',
+    'gcnotify_log_recipient' => 'Recipient',
+    'gcnotify_log_role' => 'Role',
 
     // Notification templates page (notification-templates.php)
     'notification_templates_heading' => 'Notification templates',

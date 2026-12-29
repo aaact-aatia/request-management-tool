@@ -27,6 +27,7 @@ if (!in_array($filters['result'], $allowedResults, true)) {
 }
 
 $records = [];
+$groups = [];
 $loadFailed = !rmt_gcnotify_delivery_log_ensure();
 $totalRecords = 0;
 $pageNumber = max(1, (int) ($_GET['page'] ?? 1));
@@ -55,26 +56,74 @@ if (!$loadFailed) {
     }
     $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
 
-    $countRow = rmt_db_fetch_one($link, 'SELECT COUNT(*) AS total FROM tblgcnotifydeliverylog' . $where, $types, $params);
+    $groupExpression = "CONCAT(request_id, CHAR(31), event, CHAR(31), DATE_FORMAT(datecreated, '%Y-%m-%d %H:%i'))";
+    $countRow = rmt_db_fetch_one(
+        $link,
+        "SELECT COUNT(*) AS total FROM (SELECT {$groupExpression} AS group_key FROM tblgcnotifydeliverylog{$where} GROUP BY {$groupExpression}) grouped",
+        $types,
+        $params
+    );
     $totalRecords = (int) ($countRow['total'] ?? 0);
     $pageNumber = min($pageNumber, max(1, (int) ceil($totalRecords / $pageSize)));
     $offset = ($pageNumber - 1) * $pageSize;
 
     $statement = rmt_db_execute(
         $link,
-        'SELECT l.*, t.title
-         FROM tblgcnotifydeliverylog l
-         LEFT JOIN tbltriage t ON t.id = l.triageid'
+        "SELECT {$groupExpression} AS group_key, l.id
+         FROM tblgcnotifydeliverylog l"
         . $where
-        . ' ORDER BY l.datecreated DESC, l.id DESC LIMIT ? OFFSET ?',
+        . " GROUP BY {$groupExpression} ORDER BY MAX(l.datecreated) DESC, MAX(l.id) DESC LIMIT ? OFFSET ?",
         $types . 'ii',
         array_merge($params, [$pageSize, $offset])
     );
     $result = mysqli_stmt_get_result($statement);
+    $groupKeys = [];
     while ($row = mysqli_fetch_assoc($result)) {
-        $records[] = $row;
+        $groupKeys[] = (string) $row['group_key'];
     }
     mysqli_stmt_close($statement);
+
+    if ($groupKeys !== []) {
+        $keyPlaceholders = implode(', ', array_fill(0, count($groupKeys), '?'));
+        $statement = rmt_db_execute(
+            $link,
+            "SELECT {$groupExpression} AS group_key, l.*, t.title
+             FROM tblgcnotifydeliverylog l
+             LEFT JOIN tbltriage t ON t.id = l.triageid
+             WHERE {$groupExpression} IN ({$keyPlaceholders})
+             ORDER BY l.datecreated DESC, l.id DESC",
+            str_repeat('s', count($groupKeys)),
+            $groupKeys
+        );
+        $result = mysqli_stmt_get_result($statement);
+        while ($row = mysqli_fetch_assoc($result)) {
+            $records[] = $row;
+        }
+        mysqli_stmt_close($statement);
+    }
+
+    foreach ($records as $record) {
+        $groupKey = (string) $record['group_key'];
+        if (!isset($groups[$groupKey])) {
+            $groups[$groupKey] = [
+                'request_id' => (string) $record['request_id'],
+                'title' => (string) ($record['title'] ?? ''),
+                'event' => (string) $record['event'],
+                'audience' => (string) $record['audience'],
+                'mode' => (string) $record['mode'],
+                'datecreated' => (string) $record['datecreated'],
+                'attempts' => [],
+                'sent' => 0,
+                'failed' => 0,
+            ];
+        }
+        $groups[$groupKey]['attempts'][] = $record;
+        if ((string) $record['result'] === 'sent') {
+            $groups[$groupKey]['sent']++;
+        } else {
+            $groups[$groupKey]['failed']++;
+        }
+    }
 }
 
 $totalPages = max(1, (int) ceil($totalRecords / $pageSize));
@@ -139,64 +188,69 @@ include 'includes/template/head.php';
 
         <section class="mrgn-tp-lg">
             <h2><?php echo htmlspecialchars($t['gcnotify_log_results']); ?></h2>
-            <?php if ($records === []): ?>
+            <?php if ($groups === []): ?>
                 <div class="alert alert-info"><p><?php echo htmlspecialchars($t['gcnotify_log_empty']); ?></p></div>
             <?php else: ?>
-                <p><?php echo sprintf(htmlspecialchars($t['gcnotify_log_count']), $totalRecords); ?></p>
-                <div class="table-responsive" role="region" tabindex="0" aria-labelledby="gcnotify-log-caption">
-                    <table class="table table-striped">
-                        <caption id="gcnotify-log-caption"><?php echo htmlspecialchars($t['gcnotify_log_caption']); ?></caption>
-                        <thead>
-                            <tr>
-                                <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_date']); ?></th>
-                                <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_request']); ?></th>
-                                <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_event']); ?></th>
-                                <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_recipients']); ?></th>
-                                <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_mode']); ?></th>
-                                <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_result']); ?></th>
-                                <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_details']); ?></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($records as $record): ?>
-                                <tr>
-                                    <td><time datetime="<?php echo htmlspecialchars(date('c', strtotime((string) $record['datecreated']))); ?>"><?php echo htmlspecialchars((string) $record['datecreated']); ?></time></td>
-                                    <td>
-                                        <?php echo htmlspecialchars((string) $record['request_id']); ?>
-                                        <?php if (!empty($record['title'])): ?><br><small><?php echo htmlspecialchars((string) $record['title']); ?></small><?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <?php echo htmlspecialchars((string) $record['audience'] . ' / ' . (string) $record['event']); ?>
-                                        <?php if (!empty($record['recipient_role'])): ?><br><small><?php echo htmlspecialchars((string) $record['recipient_role']); ?></small><?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <strong><?php echo htmlspecialchars($t['gcnotify_log_intended']); ?>:</strong> <?php echo htmlspecialchars((string) $record['intended_recipient']); ?><br>
-                                        <strong><?php echo htmlspecialchars($t['gcnotify_log_final']); ?>:</strong> <?php echo htmlspecialchars((string) $record['final_recipient']); ?>
-                                    </td>
-                                    <td><?php echo htmlspecialchars((string) $record['mode']); ?></td>
-                                    <td>
-                                        <strong><?php echo htmlspecialchars($resultLabels[$record['result']] ?? (string) $record['result']); ?></strong>
-                                        <?php if (!empty($record['http_status'])): ?><br><?php echo htmlspecialchars($t['gcnotify_log_http']); ?> <?php echo (int) $record['http_status']; ?><?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <?php if (!empty($record['error_summary']) || !empty($record['provider_id'])): ?>
-                                            <details>
-                                                <summary>
-                                                    <?php echo htmlspecialchars($t['gcnotify_log_show_details']); ?>
-                                                    <span class="wb-inv"> — <?php echo htmlspecialchars((string) $record['request_id']); ?>, <?php echo htmlspecialchars((string) $record['event']); ?></span>
-                                                </summary>
-                                                <?php if (!empty($record['error_summary'])): ?><p><?php echo htmlspecialchars((string) $record['error_summary']); ?></p><?php endif; ?>
-                                                <?php if (!empty($record['provider_id'])): ?><p><?php echo htmlspecialchars($t['gcnotify_log_provider_id']); ?>: <?php echo htmlspecialchars((string) $record['provider_id']); ?></p><?php endif; ?>
-                                            </details>
-                                        <?php else: ?>
-                                            <span><?php echo htmlspecialchars($t['gcnotify_log_no_details']); ?></span>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+                <p><?php echo sprintf(htmlspecialchars($t['gcnotify_log_group_count']), $totalRecords); ?></p>
+                <?php foreach ($groups as $groupIndex => $group): ?>
+                    <?php
+                    $groupId = 'gcnotify-group-' . preg_replace('/[^a-z0-9-]/i', '-', (string) $groupIndex);
+                    $overallStatus = $group['failed'] === 0
+                        ? $t['gcnotify_log_all_sent']
+                        : ($group['sent'] === 0 ? $t['gcnotify_log_all_failed'] : $t['gcnotify_log_partial']);
+                    $captionId = $groupId . '-caption';
+                    ?>
+                    <details class="panel panel-default mrgn-bttm-md">
+                        <summary class="panel-heading">
+                            <strong><?php echo htmlspecialchars($group['request_id']); ?></strong>
+                            — <time datetime="<?php echo htmlspecialchars(date('c', strtotime($group['datecreated']))); ?>"><?php echo htmlspecialchars($group['datecreated']); ?></time>
+                            — <?php echo htmlspecialchars($group['event']); ?>
+                            — <strong><?php echo htmlspecialchars($overallStatus); ?></strong>
+                            (<?php echo sprintf(htmlspecialchars($t['gcnotify_log_attempt_summary']), count($group['attempts']), $group['sent'], $group['failed']); ?>)
+                            <span class="wb-inv">. <?php echo htmlspecialchars($t['gcnotify_log_open_group']); ?></span>
+                        </summary>
+                        <div class="panel-body">
+                            <?php if ($group['title'] !== ''): ?><p><strong><?php echo htmlspecialchars($t['gcnotify_log_request']); ?>:</strong> <?php echo htmlspecialchars($group['title']); ?></p><?php endif; ?>
+                            <p>
+                                <strong><?php echo htmlspecialchars($t['gcnotify_log_event']); ?>:</strong> <?php echo htmlspecialchars($group['audience'] . ' / ' . $group['event']); ?>
+                                <strong class="mrgn-lft-md"><?php echo htmlspecialchars($t['gcnotify_log_mode']); ?>:</strong> <?php echo htmlspecialchars($group['mode']); ?>
+                            </p>
+                            <div class="table-responsive" role="region" tabindex="0" aria-labelledby="<?php echo htmlspecialchars($captionId); ?>">
+                                <table class="table table-striped">
+                                    <caption id="<?php echo htmlspecialchars($captionId); ?>"><?php echo sprintf(htmlspecialchars($t['gcnotify_log_group_caption']), htmlspecialchars($group['request_id'])); ?></caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_recipient']); ?></th>
+                                            <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_role']); ?></th>
+                                            <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_result']); ?></th>
+                                            <th scope="col"><?php echo htmlspecialchars($t['gcnotify_log_details']); ?></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($group['attempts'] as $record): ?>
+                                            <tr>
+                                                <th scope="row">
+                                                    <?php echo htmlspecialchars((string) $record['final_recipient']); ?>
+                                                    <?php if ($record['intended_recipient'] !== $record['final_recipient']): ?><br><small><?php echo htmlspecialchars($t['gcnotify_log_intended']); ?>: <?php echo htmlspecialchars((string) $record['intended_recipient']); ?></small><?php endif; ?>
+                                                </th>
+                                                <td><?php echo htmlspecialchars((string) $record['recipient_role']); ?></td>
+                                                <td>
+                                                    <strong><?php echo htmlspecialchars($resultLabels[$record['result']] ?? (string) $record['result']); ?></strong>
+                                                    <?php if (!empty($record['http_status'])): ?><br><?php echo htmlspecialchars($t['gcnotify_log_http']); ?> <?php echo (int) $record['http_status']; ?><?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if (!empty($record['error_summary'])): ?><p><?php echo htmlspecialchars((string) $record['error_summary']); ?></p><?php endif; ?>
+                                                    <?php if (!empty($record['provider_id'])): ?><p><?php echo htmlspecialchars($t['gcnotify_log_provider_id']); ?>: <?php echo htmlspecialchars((string) $record['provider_id']); ?></p><?php endif; ?>
+                                                    <?php if (empty($record['error_summary']) && empty($record['provider_id'])): ?><?php echo htmlspecialchars($t['gcnotify_log_no_details']); ?><?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
 
                 <?php if ($totalPages > 1): ?>
                     <nav aria-label="<?php echo htmlspecialchars($t['gcnotify_log_pagination']); ?>">

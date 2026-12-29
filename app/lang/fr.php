@@ -523,6 +523,7 @@ return [
     'gcnotify_log_results' => 'Tentatives de livraison',
     'gcnotify_log_empty' => 'Aucune tentative de livraison GC Notify ne correspond à ces filtres.',
     'gcnotify_log_count' => '%d tentatives de livraison trouvées.',
+    'gcnotify_log_group_count' => '%d lots de notifications de demande trouvés.',
     'gcnotify_log_table_region' => 'Tableau des tentatives de livraison GC Notify, faire défiler horizontalement au besoin',
     'gcnotify_log_caption' => 'Tentatives de livraison GC Notify, les plus récentes en premier',
     'gcnotify_log_date' => 'Date et heure',
@@ -549,6 +550,14 @@ return [
     'gcnotify_log_status_missing_api_key' => 'Clé API manquante',
     'gcnotify_log_status_missing_configuration' => 'Configuration manquante',
     'gcnotify_log_status_redirect_skipped' => 'Redirection ignorée',
+    'gcnotify_log_all_sent' => 'Toutes envoyées',
+    'gcnotify_log_all_failed' => 'Toutes en échec',
+    'gcnotify_log_partial' => 'Partiellement envoyées',
+    'gcnotify_log_attempt_summary' => '%d tentatives : %d envoyées, %d non envoyées',
+    'gcnotify_log_open_group' => 'Ouvrir les détails des tentatives de livraison',
+    'gcnotify_log_group_caption' => 'Tentatives par destinataire pour la demande %s',
+    'gcnotify_log_recipient' => 'Destinataire',
+    'gcnotify_log_role' => 'Rôle',
 
     // Page des modeles de notification (notification-templates.php)
     'notification_templates_heading' => 'Modeles de notification',
