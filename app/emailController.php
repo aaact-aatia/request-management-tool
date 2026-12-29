@@ -1,6 +1,124 @@
 <?php
 require_once __DIR__ . '/env.php';
 
+function rmt_gcnotify_delivery_log_ensure(): bool
+{
+	global $link;
+
+	if (!($link instanceof mysqli)) {
+		return false;
+	}
+
+	static $initialized = false;
+	if ($initialized) {
+		return true;
+	}
+
+	$sql = "CREATE TABLE IF NOT EXISTS tblgcnotifydeliverylog (
+		id INT NOT NULL AUTO_INCREMENT,
+		triageid INT NULL,
+		request_id VARCHAR(50) NOT NULL DEFAULT '',
+		team_id INT NULL,
+		audience VARCHAR(20) NOT NULL DEFAULT '',
+		event VARCHAR(50) NOT NULL DEFAULT '',
+		recipient_role VARCHAR(50) NOT NULL DEFAULT '',
+		intended_recipient VARCHAR(255) NOT NULL DEFAULT '',
+		final_recipient VARCHAR(255) NOT NULL DEFAULT '',
+		mode VARCHAR(20) NOT NULL DEFAULT '',
+		result VARCHAR(50) NOT NULL,
+		http_status INT NULL,
+		error_summary VARCHAR(500) NOT NULL DEFAULT '',
+		provider_id VARCHAR(128) NOT NULL DEFAULT '',
+		createdby INT NULL,
+		datecreated TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+		PRIMARY KEY (id),
+		KEY idx_gcnotify_delivery_date (datecreated),
+		KEY idx_gcnotify_delivery_triage (triageid),
+		KEY idx_gcnotify_delivery_result (result)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+	try {
+		$initialized = mysqli_query($link, $sql) !== false;
+	} catch (mysqli_sql_exception $error) {
+		error_log('GC Notify delivery log table could not be initialized: ' . $error->getMessage());
+		return false;
+	}
+
+	if (!$initialized) {
+		error_log('GC Notify delivery log table could not be initialized: ' . mysqli_error($link));
+	}
+
+	return $initialized;
+}
+
+function rmt_gcnotify_delivery_error_summary(string $response, string $curlError = ''): string
+{
+	if ($curlError !== '') {
+		return function_exists('mb_substr') ? mb_substr($curlError, 0, 500, 'UTF-8') : substr($curlError, 0, 500);
+	}
+
+	$decoded = json_decode($response, true);
+	$messages = [];
+	$errors = is_array($decoded['errors'] ?? null) ? $decoded['errors'] : [];
+	foreach ($errors as $providerError) {
+		$message = is_array($providerError) ? trim((string) ($providerError['message'] ?? '')) : '';
+		if ($message !== '') {
+			$messages[] = $message;
+		}
+	}
+
+	$summary = $messages !== [] ? implode('; ', $messages) : trim((string) ($decoded['message'] ?? ''));
+	return function_exists('mb_substr') ? mb_substr($summary, 0, 500, 'UTF-8') : substr($summary, 0, 500);
+}
+
+function rmt_gcnotify_log_delivery(array $details): void
+{
+	global $link;
+
+	if (!rmt_gcnotify_delivery_log_ensure()) {
+		return;
+	}
+
+	try {
+		$requestId = trim((string) ($details['request_id'] ?? ''));
+		$triageId = isset($details['triage_id']) ? (int) $details['triage_id'] : 0;
+		if ($triageId <= 0 && $requestId !== '') {
+			$row = rmt_db_fetch_one($link, 'SELECT id FROM tbltriage WHERE requestid = ? LIMIT 1', 's', [$requestId]);
+			$triageId = (int) ($row['id'] ?? 0);
+		}
+
+		$teamId = (int) ($details['team_id'] ?? 0);
+		$statement = rmt_db_execute(
+			$link,
+			'INSERT INTO tblgcnotifydeliverylog (
+				triageid, request_id, team_id, audience, event, recipient_role,
+				intended_recipient, final_recipient, mode, result, http_status,
+				error_summary, provider_id, createdby
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+			'isisssssssissi',
+			[
+				$triageId > 0 ? $triageId : null,
+				$requestId,
+				$teamId > 0 ? $teamId : null,
+				(string) ($details['audience'] ?? ''),
+				(string) ($details['event'] ?? ''),
+				(string) ($details['recipient_role'] ?? ''),
+				(string) ($details['intended_recipient'] ?? ''),
+				(string) ($details['final_recipient'] ?? ''),
+				(string) ($details['mode'] ?? ''),
+				(string) ($details['result'] ?? 'failed'),
+				isset($details['http_status']) ? (int) $details['http_status'] : null,
+				(string) ($details['error_summary'] ?? ''),
+				(string) ($details['provider_id'] ?? ''),
+				(int) ($_SESSION['pid'] ?? 0),
+			]
+		);
+		mysqli_stmt_close($statement);
+	} catch (mysqli_sql_exception $error) {
+		error_log('GC Notify delivery attempt could not be logged: ' . $error->getMessage());
+	}
+}
+
 function rmt_notify_mode(): string
 {
 	$defaultMode = app_is_production() ? 'live' : 'redirect';
@@ -64,6 +182,24 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 	$recipientRole = trim((string) ($options['recipientRole'] ?? ''));
 	$originalRecipient = trim((string) $emailAddress);
 	$mode = rmt_notify_mode();
+	$personalisationPayload = is_array($personalisation)
+		? $personalisation
+		: json_decode((string) $personalisation, true);
+
+	if (!is_array($personalisationPayload)) {
+		$personalisationPayload = [];
+	}
+
+	$logBase = [
+		'triage_id' => (int) ($options['triageId'] ?? 0),
+		'team_id' => (int) ($options['teamId'] ?? 0),
+		'request_id' => (string) ($personalisationPayload['requestid'] ?? ''),
+		'audience' => $recipientType === 'client' ? 'client' : 'employee',
+		'event' => (string) ($personalisationPayload['notification_event'] ?? ''),
+		'recipient_role' => $recipientRole,
+		'intended_recipient' => $originalRecipient,
+		'mode' => $mode,
+	];
 	$recordPreview = static function (string $result, string $finalRecipient = '') use ($recipientType, $recipientRole, $originalRecipient, $mode): void {
 		app_dev_notification_preview_add([
 			'recipientType' => $recipientType,
@@ -78,12 +214,21 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 	if ($originalRecipient === '' || $templateId === '') {
 		error_log('GC Notify skipped: missing recipient or template ID.');
 		$recordPreview('skipped');
+		rmt_gcnotify_log_delivery($logBase + [
+			'final_recipient' => '',
+			'result' => 'missing_configuration',
+			'error_summary' => $originalRecipient === '' ? 'Missing recipient.' : 'Missing template ID.',
+		]);
 		return false;
 	}
 
 	if ($mode === 'disabled') {
 		error_log(sprintf('GC Notify disabled: skipped %s notification to %s.', $recipientType, $originalRecipient));
 		$recordPreview('disabled');
+		rmt_gcnotify_log_delivery($logBase + [
+			'final_recipient' => '',
+			'result' => 'disabled',
+		]);
 		return false;
 	}
 
@@ -98,6 +243,11 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 		if ($redirectRecipient === null) {
 			error_log(sprintf('GC Notify redirect skipped: no safe redirect recipient configured for %s notification to %s.', $recipientType, $originalRecipient));
 			$recordPreview('redirect_skipped');
+			rmt_gcnotify_log_delivery($logBase + [
+				'final_recipient' => '',
+				'result' => 'redirect_skipped',
+				'error_summary' => 'No safe redirect recipient configured.',
+			]);
 			return false;
 		}
 
@@ -106,14 +256,6 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 		if ($overrideRecipient !== null && strcasecmp($overrideRecipient, $finalRecipient) !== 0) {
 			$fallbackRedirectRecipient = $overrideRecipient;
 		}
-	}
-
-	$personalisationPayload = is_array($personalisation)
-		? $personalisation
-		: json_decode((string) $personalisation, true);
-
-	if (!is_array($personalisationPayload)) {
-		$personalisationPayload = [];
 	}
 
 	if (strtolower(trim((string) app_env('APP_ENV', 'production'))) === 'development') {
@@ -130,6 +272,11 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 	if ($apiKey === '') {
 		error_log('GC Notify skipped: GCNOTIFY_API_KEY is missing.');
 		$recordPreview('missing_api_key', $finalRecipient);
+		rmt_gcnotify_log_delivery($logBase + [
+			'final_recipient' => $finalRecipient,
+			'result' => 'missing_api_key',
+			'error_summary' => 'GCNOTIFY_API_KEY is missing.',
+		]);
 		return false;
 	}
 
@@ -184,6 +331,18 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 	$error = (string) $attempt['error'];
 	$httpCode = (int) $attempt['httpCode'];
 	$response = (string) $attempt['response'];
+	$responsePayload = json_decode($response, true);
+	$providerId = is_array($responsePayload) ? (string) ($responsePayload['id'] ?? '') : '';
+	$attemptResult = $error === '' && $httpCode >= 200 && $httpCode < 300 ? 'sent' : 'failed';
+	rmt_gcnotify_log_delivery($logBase + [
+		'final_recipient' => $finalRecipient,
+		'result' => $attemptResult,
+		'http_status' => $httpCode > 0 ? $httpCode : null,
+		'error_summary' => $attemptResult === 'failed'
+			? rmt_gcnotify_delivery_error_summary($response, $error)
+			: '',
+		'provider_id' => $providerId,
+	]);
 
 	if (
 		$mode === 'redirect'
@@ -197,6 +356,18 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 		$error = (string) $attempt['error'];
 		$httpCode = (int) $attempt['httpCode'];
 		$response = (string) $attempt['response'];
+		$responsePayload = json_decode($response, true);
+		$providerId = is_array($responsePayload) ? (string) ($responsePayload['id'] ?? '') : '';
+		$attemptResult = $error === '' && $httpCode >= 200 && $httpCode < 300 ? 'sent' : 'failed';
+		rmt_gcnotify_log_delivery($logBase + [
+			'final_recipient' => $finalRecipient,
+			'result' => $attemptResult,
+			'http_status' => $httpCode > 0 ? $httpCode : null,
+			'error_summary' => $attemptResult === 'failed'
+				? rmt_gcnotify_delivery_error_summary($response, $error)
+				: '',
+			'provider_id' => $providerId,
+		]);
 	}
 
 	if ($error !== '') {

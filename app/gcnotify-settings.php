@@ -31,8 +31,10 @@ $configKeys = [
     'GCNOTIFY_EMAIL_REPLY_TO_ID',
 ];
 
+$formErrors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $updatedBy = (int) ($_SESSION['pid'] ?? 0);
+    $submittedValues = [];
 
     foreach ($configKeys as $key) {
         $value = isset($_POST[$key]) ? trim((string) $_POST[$key]) : '';
@@ -41,27 +43,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $value = in_array(strtolower($value), ['1', 'true', 'yes', 'on'], true) ? 'true' : 'false';
         }
 
-        $escapedKey = mysqli_real_escape_string($link, $key);
-        $escapedValue = mysqli_real_escape_string($link, $value);
-
-        $statusValue = ($value === '') ? 0 : 1;
-        $sql = "INSERT INTO tblappconfig (config_key, config_value, updated_by, status)
-                VALUES ('{$escapedKey}', '{$escapedValue}', {$updatedBy}, {$statusValue})
-                ON DUPLICATE KEY UPDATE
-                    config_value = VALUES(config_value),
-                    updated_by = VALUES(updated_by),
-                    status = VALUES(status)";
-        mysqli_query($link, $sql);
+        $submittedValues[$key] = $value;
     }
 
-    header("Location: " . app_path("/gcnotify-settings.php?lang={$lang}&status=saved"));
-    exit();
+    if ($submittedValues['APP_BASE_URL'] !== '' && filter_var($submittedValues['APP_BASE_URL'], FILTER_VALIDATE_URL) === false) {
+        $formErrors[] = $t['gcnotify_settings_invalid_base_url'];
+    }
+    foreach (['NOTIFY_OVERRIDE_EMAIL', 'NOTIFY_OVERRIDE_CLIENT_EMAIL', 'NOTIFY_OVERRIDE_INTERNAL_EMAIL', 'GCNOTIFY_TEST_EMAIL'] as $emailKey) {
+        if ($submittedValues[$emailKey] !== '' && filter_var($submittedValues[$emailKey], FILTER_VALIDATE_EMAIL) === false) {
+            $formErrors[] = $t['gcnotify_settings_invalid_email'];
+        }
+    }
+    if ($submittedValues['GCNOTIFY_TEMPLATE_ID'] !== ''
+        && !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $submittedValues['GCNOTIFY_TEMPLATE_ID'])) {
+        $formErrors[] = $t['gcnotify_settings_invalid_template_id'];
+    }
+
+    if ($formErrors === []) {
+        mysqli_begin_transaction($link);
+        try {
+            foreach ($submittedValues as $key => $value) {
+                $statement = rmt_db_execute(
+                    $link,
+                    'INSERT INTO tblappconfig (config_key, config_value, updated_by, status)
+                     VALUES (?, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE
+                        config_value = VALUES(config_value),
+                        updated_by = VALUES(updated_by),
+                        status = VALUES(status)',
+                    'ssii',
+                    [$key, $value, $updatedBy, $value === '' ? 0 : 1]
+                );
+                mysqli_stmt_close($statement);
+            }
+            mysqli_commit($link);
+        } catch (mysqli_sql_exception $error) {
+            mysqli_rollback($link);
+            error_log('GC Notify settings save failed: ' . $error->getMessage());
+            $formErrors[] = $t['gcnotify_settings_save_failed'];
+        }
+    }
+
+    if ($formErrors === []) {
+        header("Location: " . app_path("/gcnotify-settings.php?lang={$lang}&status=saved"));
+        exit();
+    }
 }
 
 $storedValues = app_db_settings_all();
 $values = [];
 foreach ($configKeys as $key) {
-    $values[$key] = (string) ($storedValues[$key] ?? '');
+    $values[$key] = $formErrors === []
+        ? (string) ($storedValues[$key] ?? '')
+        : (string) ($submittedValues[$key] ?? '');
 }
 
 $status = $_GET['status'] ?? '';
@@ -87,10 +121,28 @@ include 'includes/template/head.php';
     <h1 property="name" id="wb-cont"><?php echo htmlspecialchars($t['gcnotify_settings_heading']); ?></h1>
 
     <p><?php echo htmlspecialchars($t['gcnotify_settings_intro']); ?></p>
+    <?php if (rmt_has_superadmin_access()): ?>
+        <p><a href="<?= htmlspecialchars(app_path('')) ?>/gcnotify-log.php?lang=<?php echo urlencode($lang); ?>"><?php echo htmlspecialchars($t['gcnotify_settings_log_link']); ?></a></p>
+    <?php endif; ?>
 
     <?php if ($status === 'saved'): ?>
-        <div class="alert alert-success">
+        <div class="alert alert-success" role="status">
             <p><?php echo htmlspecialchars($t['gcnotify_settings_saved']); ?></p>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($status === 'forbidden'): ?>
+        <div class="alert alert-danger" role="alert">
+            <p><?php echo htmlspecialchars($t['gcnotify_settings_forbidden']); ?></p>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($formErrors !== []): ?>
+        <div class="alert alert-danger" role="alert" tabindex="-1">
+            <h2><?php echo htmlspecialchars($t['gcnotify_settings_error_heading']); ?></h2>
+            <ul>
+                <?php foreach ($formErrors as $formError): ?><li><?php echo htmlspecialchars($formError); ?></li><?php endforeach; ?>
+            </ul>
         </div>
     <?php endif; ?>
 
@@ -247,11 +299,13 @@ include 'includes/template/head.php';
                     </select>
                 <?php else: ?>
                     <input
-                        type="text"
+                        type="<?php echo in_array($key, ['APP_BASE_URL'], true) ? 'url' : (in_array($key, ['NOTIFY_OVERRIDE_EMAIL', 'NOTIFY_OVERRIDE_CLIENT_EMAIL', 'NOTIFY_OVERRIDE_INTERNAL_EMAIL', 'GCNOTIFY_TEST_EMAIL'], true) ? 'email' : 'text'); ?>"
                         class="form-control"
                         id="<?php echo htmlspecialchars($key); ?>"
                         name="<?php echo htmlspecialchars($key); ?>"
                         value="<?php echo htmlspecialchars((string) ($values[$key] ?? '')); ?>"
+                        <?php if (str_ends_with($key, '_EMAIL')): ?>autocomplete="email" inputmode="email"<?php endif; ?>
+                        <?php if ($key === 'APP_BASE_URL'): ?>inputmode="url"<?php endif; ?>
                         aria-describedby="<?php echo htmlspecialchars($descId); ?>"
                     >
                 <?php endif; ?>

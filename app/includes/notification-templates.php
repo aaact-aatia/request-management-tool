@@ -81,6 +81,18 @@ function rmt_notification_log_skip(mysqli $link, int $triageId, int $teamId, str
         'iissssi',
         [$triageId > 0 ? $triageId : null, $teamId > 0 ? $teamId : null, $audience, $event, $recipient, 'skipped_disabled', (int) ($_SESSION['pid'] ?? 0)]
     );
+
+    if (function_exists('rmt_gcnotify_log_delivery')) {
+        rmt_gcnotify_log_delivery([
+            'triage_id' => $triageId,
+            'team_id' => $teamId,
+            'audience' => $audience,
+            'event' => $event,
+            'intended_recipient' => $recipient,
+            'mode' => function_exists('rmt_notify_mode') ? rmt_notify_mode() : '',
+            'result' => 'disabled',
+        ]);
+    }
 }
 
 function rmt_notification_should_send(mysqli $link, int $triageId, int $teamId, string $audience, string $event, string $recipient): bool {
