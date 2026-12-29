@@ -469,6 +469,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([3fd65fd](https://github.com/aaact-aatia/request-management-tool/commit/3fd65fd3e1493888046e83ae8b2c13c22b9531c9))
 
+- Regenerate CHANGELOG.md [skip ci] ([3f3de34](https://github.com/aaact-aatia/request-management-tool/commit/3f3de340536bab0ab59d736b74e9d80189fedd8e))
+
 
 ### Fixed
 
@@ -763,6 +765,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Preserve existing team lead assignments ([19b144a](https://github.com/aaact-aatia/request-management-tool/commit/19b144a2aececd39a15950e6ef518e2be2881603))
 
 - Trust GOC proxy CA for GC Notify ([194bd76](https://github.com/aaact-aatia/request-management-tool/commit/194bd761b7b99357bd4623951dc757e591a3992a))
+
+- Group GC Notify delivery attempts ([ef70aa8](https://github.com/aaact-aatia/request-management-tool/commit/ef70aa8ffec6bbc63d0620e8540df8618e9d74aa))
 
 
 ### Other
