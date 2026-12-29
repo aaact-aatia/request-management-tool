@@ -451,27 +451,6 @@ if ($formAction === 'add_log') {
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
         exit();
     }
-
-    $safeAdminNotes = mysqli_real_escape_string($link, $adminnotesTrimmed);
-    $safeCommunicationLanguage = mysqli_real_escape_string($link, $communicationLanguage);
-    $sql = "INSERT INTO tbladminlog(`triageid`, `dateadded`, `timeadded`, `notes`, `language_code`, `creatorid`, `status`) VALUES ('$requestuid', '$todaydate', NOW(), '$safeAdminNotes', '$safeCommunicationLanguage', '$updaterid', '1')";
-    mysqli_query($link, $sql);
-
-    $touchDateUpdated = mysqli_real_escape_string($link, getTodayDate());
-    mysqli_query($link, "UPDATE tbltriage SET dateupdated='$touchDateUpdated', updaterid='" . (int) $updaterid . "' WHERE id='$requestuid'");
-
-    if (rmt_table_has_column($link, 'RequestFieldHistory', 'requestID')) {
-        $auditChangeTime = date('Y-m-d H:i:s');
-        $safeRequestId = mysqli_real_escape_string($link, (string) $requestid);
-        $safeField = mysqli_real_escape_string($link, 'staff_note_added');
-        $newValueSql = "'" . mysqli_real_escape_string($link, $adminnotesTrimmed) . "'";
-        $sqlAudit = "INSERT INTO RequestFieldHistory(`requestID`, `fieldName`, `oldValue`, `newValue`, `actorUserID`, `changeTimeStamp`) VALUES ('$safeRequestId', '$safeField', NULL, $newValueSql, '" . (int) $updaterid . "', '$auditChangeTime')";
-        mysqli_query($link, $sqlAudit);
-    }
-
-    $_SESSION['edit_section_status'] = ['status' => 'logsuccess', 'focus' => 'log'];
-    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logsuccess&focus=log#communications"));
-    exit();
 }
 
 // ============================================================================
