@@ -691,12 +691,12 @@ request -o /dev/null -X POST \
     --data-urlencode "catalogueid=${terminal_catalogue_id}" \
     --data 'serviceid=0' \
     --data 'subserviceid=0' \
-    --data 'workerid=8' \
+    --data 'workerid=11' \
     --data 'requestlang=en' \
     "${base_url}/editrequest.php?lang=en&id=${created_id}"
 
 combined_save_values=$(db_query "SELECT CONCAT(workerid, '|', COALESCE(request_subject, '')) FROM tbltriage WHERE id = ${created_id}")
-if [[ "$combined_save_values" != '8|Corrected accessibility testing tool' ]]; then
+if [[ "$combined_save_values" != '11|Corrected accessibility testing tool' ]]; then
     printf 'FAIL: adding a communication did not persist the request changes\n' >&2
     exit 1
 fi
