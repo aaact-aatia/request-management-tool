@@ -709,7 +709,18 @@ include 'includes/template/head.php';
 				<!-- Row: Date Required | Date Resolved -->
 				<div class="row">
 					<div class="col-md-6">
-						<?php echo renderDateInput('daterequired', $dateRequiredLabel, $row['daterequired'], false, $dateRange['min'], $dateRange['max'], $readonly); ?>
+						<?php
+						$dateRequiredMin = $dateRange['min'];
+						$dateRequiredMax = $dateRange['max'];
+						$storedDateRequired = substr((string) ($row['daterequired'] ?? ''), 0, 10);
+						if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedDateRequired) && $storedDateRequired < $dateRequiredMin) {
+							$dateRequiredMin = $storedDateRequired;
+						}
+						if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedDateRequired) && $storedDateRequired > $dateRequiredMax) {
+							$dateRequiredMax = $storedDateRequired;
+						}
+						echo renderDateInput('daterequired', $dateRequiredLabel, $row['daterequired'], false, $dateRequiredMin, $dateRequiredMax, $readonly);
+						?>
 					</div>
 					<?php if (rmt_is_terminal_status_id($link, $row['statusid'])): ?>
 						<div class="col-md-6">

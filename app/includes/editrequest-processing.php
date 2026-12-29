@@ -6,6 +6,8 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath(__FILE__) === realpath((strin
 
 require_once __DIR__ . '/sla-calculator.php';
 
+try {
+
 /**
  * Edit Request Form Processing
  * Extracted from main editrequest.php for better organization
@@ -276,13 +278,24 @@ $statusChanged = ((string) $cstatusid !== (string) $statusid);
 $assignmentChanged = ($previousWorkerIdForHistory !== $newWorkerIdForHistory);
 $isCurrentResolved = rmt_is_terminal_status_id($link, $cstatusid);
 $requestSaveTransactionStarted = in_array($formAction, ['update_request', 'add_log'], true);
+$storageManager = null;
+$uploadedBlobCodes = [];
 if ($requestSaveTransactionStarted) {
     mysqli_begin_transaction($link);
 }
-$failRequestSave = function (string $status = 'failed') use ($link, $requestSaveTransactionStarted, $lang, $requestuid): void {
+$rollbackRequestSave = function () use ($link, $requestSaveTransactionStarted, &$storageManager, &$uploadedBlobCodes): void {
     if ($requestSaveTransactionStarted) {
         mysqli_rollback($link);
     }
+    if ($storageManager instanceof AzureBlobStorageManager) {
+        foreach ($uploadedBlobCodes as $uploadedBlobCode) {
+            $storageManager->deleteBlob($uploadedBlobCode);
+        }
+    }
+    $uploadedBlobCodes = [];
+};
+$failRequestSave = function (string $status = 'failed') use ($rollbackRequestSave, $lang, $requestuid): void {
+    $rollbackRequestSave();
     $focus = ($status === 'logfailed') ? 'log' : 'update';
     $fragment = ($focus === 'log') ? '#communications' : '';
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=$status&focus=$focus$fragment"));
@@ -399,6 +412,7 @@ $uploadedFileNames = [];
 if (isset($_FILES['fileToUpload'])) {
     $validatedUploads = rmt_validate_uploaded_files($_FILES['fileToUpload'], $lang);
     if ($formAction === 'upload_files' && empty($validatedUploads['errors']) && empty($validatedUploads['files'])) {
+        $rollbackRequestSave();
         $_SESSION['upload_error_message'] = ($lang === 'fr')
             ? 'Veuillez choisir au moins un fichier a televerser.'
             : 'Please choose at least one file to upload.';
@@ -408,6 +422,7 @@ if (isset($_FILES['fileToUpload'])) {
     }
 
     if (!empty($validatedUploads['errors'])) {
+        $rollbackRequestSave();
         $_SESSION['upload_error_message'] = implode(' ', $validatedUploads['errors']);
         $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
@@ -427,11 +442,14 @@ if (isset($_FILES['fileToUpload'])) {
             $safeFileType = mysqli_real_escape_string($link, $fileType);
 
             if ($storageManager->uploadFile($fileTmpPath, $randomCode)) {
+                $uploadedBlobCodes[] = $randomCode;
                 $uploaderId = ((int) ($_SESSION['atype'] ?? 0) === 5)
                     ? getEffectiveEmployeeUserId($link)
                     : (int) ($_SESSION['pid'] ?? 0);
                 $uploadSql = "INSERT INTO tblfiles (`requestid`, `name`, `code`, `type`, `size`, `uploadedby`) VALUES ('$requestid', '$fileName', '$safeRandomCode', '$safeFileType', '$fileSize', '" . $uploaderId . "')";
-                mysqli_query($link, $uploadSql);
+                if (!mysqli_query($link, $uploadSql)) {
+                    $failRequestSave();
+                }
                 if ($uploadedFileName !== '') {
                     $uploadedFileNames[] = $uploadedFileName;
                 }
@@ -442,6 +460,7 @@ if (isset($_FILES['fileToUpload'])) {
 
 if ($formAction === 'upload_files') {
     if (empty($uploadedFileNames)) {
+        $rollbackRequestSave();
         $_SESSION['upload_error_message'] = ($lang === 'fr')
             ? 'Veuillez choisir au moins un fichier a televerser.'
             : 'Please choose at least one file to upload.';
@@ -451,7 +470,9 @@ if ($formAction === 'upload_files') {
     }
 
     $touchDateUpdated = mysqli_real_escape_string($link, getTodayDate());
-    mysqli_query($link, "UPDATE tbltriage SET dateupdated='$touchDateUpdated', updaterid='" . (int) $updaterid . "' WHERE id='$requestuid'");
+    if (!mysqli_query($link, "UPDATE tbltriage SET dateupdated='$touchDateUpdated', updaterid='" . (int) $updaterid . "' WHERE id='$requestuid'")) {
+        $failRequestSave();
+    }
 
     if (rmt_table_has_column($link, 'RequestFieldHistory', 'requestID')) {
         $auditChangeTime = date('Y-m-d H:i:s');
@@ -460,7 +481,9 @@ if ($formAction === 'upload_files') {
             $safeField = mysqli_real_escape_string($link, 'uploaded_file');
             $newValueSql = "'" . mysqli_real_escape_string($link, (string) $uploadedFileName) . "'";
             $sqlAudit = "INSERT INTO RequestFieldHistory(`requestID`, `fieldName`, `oldValue`, `newValue`, `actorUserID`, `changeTimeStamp`) VALUES ('$safeRequestId', '$safeField', NULL, $newValueSql, '" . (int) $updaterid . "', '$auditChangeTime')";
-            mysqli_query($link, $sqlAudit);
+            if (!mysqli_query($link, $sqlAudit)) {
+                $failRequestSave();
+            }
         }
     }
 
@@ -807,7 +830,9 @@ $sqlClientemail = $escapeSqlValue($clientemail, $canFullFieldEdit);
 $sqlClientphone = $escapeSqlValue($clientphone, $canFullFieldEdit);
 $sqlDatereceived = $escapeSqlValue($datereceived, $canFullFieldEdit);
 $sqlDaterequired = $daterequired === null ? '' : $escapeSqlValue($daterequired, $canFullFieldEdit);
-$sqlSlaTimer = $escapeSqlValue($slatimer, $canEditSlaTimer);
+$sqlSlaTimer = $slatimer === null || trim((string) $slatimer) === ''
+    ? 'NULL'
+    : "'" . $escapeSqlValue($slatimer, $canEditSlaTimer) . "'";
 $sqlBdm = $escapeSqlValue($bdm, $canFullFieldEdit);
 $sqlAttach1 = $escapeSqlValue($attach1, $canFullFieldEdit);
 $sqlAttach2 = $escapeSqlValue($attach2, $canFullFieldEdit);
@@ -823,7 +848,7 @@ $sql = "UPDATE `tbltriage` SET
     `clientphone` = '$sqlClientphone',
     `datereceived` = '$sqlDatereceived',
     `dateupdated` = '$dateupdated',
-    `slatimer` = '$sqlSlaTimer',
+    `slatimer` = $sqlSlaTimer,
     `statusid` = '$statusid',
     `bdm` = '$sqlBdm',
     `attach1` = '$sqlAttach1',
@@ -1209,4 +1234,19 @@ if ($communicationLogAdded) {
 
 header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=success&focus=update"));
 exit();
+} catch (mysqli_sql_exception $exception) {
+    if (!empty($requestSaveTransactionStarted)) {
+        mysqli_rollback($link);
+    }
+    if (!empty($storageManager) && $storageManager instanceof AzureBlobStorageManager) {
+        foreach (($uploadedBlobCodes ?? []) as $uploadedBlobCode) {
+            $storageManager->deleteBlob($uploadedBlobCode);
+        }
+    }
+    error_log('Request save failed: ' . $exception->getMessage());
+    $errorLang = $_SESSION['lang'] ?? 'en';
+    $errorRequestId = (int) ($requestuid ?? 0);
+    header("Location: " . app_path("/editrequest.php?lang=$errorLang&id=$errorRequestId&status=failed&focus=update"));
+    exit();
+}
 ?>
