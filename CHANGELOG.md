@@ -477,6 +477,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([d38ca12](https://github.com/aaact-aatia/request-management-tool/commit/d38ca1223c33cc492eea7cf2d6dd2a23576cf784))
 
+- Regenerate CHANGELOG.md [skip ci] ([33c8a2f](https://github.com/aaact-aatia/request-management-tool/commit/33c8a2f6c1f10d50518076930deebec599d7a5ca))
+
 
 ### Fixed
 
@@ -779,6 +781,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Allow employees to view communications ([bcd0479](https://github.com/aaact-aatia/request-management-tool/commit/bcd0479a3f7d2d8e077d710ce4ec41934cbc5fd1))
 
 - Remove deprecated cURL close calls ([4f95592](https://github.com/aaact-aatia/request-management-tool/commit/4f95592d1e52ddb9c148aae12999fe49776f5060))
+
+- Improve advanced search department field ([305e61e](https://github.com/aaact-aatia/request-management-tool/commit/305e61ed42cdd56447af81f819db18123bac95df))
 
 
 ### Other
