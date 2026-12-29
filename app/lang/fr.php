@@ -159,7 +159,7 @@ return [
     'edit_select_service' => 'Sélectionnez un service',
     'edit_specific_need' => 'Besoin précis',
     'edit_select_specific_need' => 'Sélectionnez un besoin précis',
-    'asearch_department_agency' => 'Ministère/organisme:',
+    'asearch_department_agency' => 'Ministère ou organisme :',
     'asearch_select_department_agency' => 'Sélectionnez un ministère ou organisme',
     'asearch_date_received_from' => 'Date de réception (à partir de la date):',
     'asearch_date_received_to' => 'Date de réception (à ce jour):',

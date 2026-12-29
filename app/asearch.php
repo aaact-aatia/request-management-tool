@@ -402,7 +402,7 @@ include 'includes/template/head.php';
 				<div class="col-xs-12">
 					<div class="form-group">
 						<label for="departmentagency"><span class="field-name"><?= htmlspecialchars($langFile['asearch_department_agency']) ?></span></label>
-						<input type="text" class="form-control" id="departmentagency" name="departmentagency" list="departmentagency-options" value="<?= htmlspecialchars($departmentInputValue, ENT_QUOTES, 'UTF-8') ?>" autocomplete="off" placeholder="<?= htmlspecialchars($langFile['asearch_select_department_agency'], ENT_QUOTES, 'UTF-8') ?>">
+						<input type="text" class="form-control full-width" id="departmentagency" name="departmentagency" list="departmentagency-options" value="<?= htmlspecialchars($departmentInputValue, ENT_QUOTES, 'UTF-8') ?>" autocomplete="off" placeholder="<?= htmlspecialchars($langFile['asearch_select_department_agency'], ENT_QUOTES, 'UTF-8') ?>">
 						<datalist id="departmentagency-options">
 							<?php foreach ($departmentOptions as $department): ?>
 							<option value="<?= htmlspecialchars($department['label'], ENT_QUOTES, 'UTF-8') ?>"></option>

@@ -161,7 +161,7 @@ return [
     'edit_select_service' => 'Select a service',
     'edit_specific_need' => 'Specific need',
     'edit_select_specific_need' => 'Select a specific need',
-    'asearch_department_agency' => 'Department/agency:',
+    'asearch_department_agency' => 'Department or agency:',
     'asearch_select_department_agency' => 'Select a department or agency',
     'asearch_date_received_from' => 'Date received (from date):',
     'asearch_date_received_to' => 'Date received (to date):',
