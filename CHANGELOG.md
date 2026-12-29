@@ -193,6 +193,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Allow managers as team leads ([db7aae3](https://github.com/aaact-aatia/request-management-tool/commit/db7aae3418e85022acfa5bf581cd3cd8c1ab8b85))
 
+- Add GC Notify delivery log ([26c8281](https://github.com/aaact-aatia/request-management-tool/commit/26c8281bad14dce43e14b3d7567bed8bd914bba7))
+
 
 ### Build
 
@@ -464,6 +466,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Regenerate CHANGELOG.md [skip ci] ([f3fc878](https://github.com/aaact-aatia/request-management-tool/commit/f3fc8789967a99d6825b1b95a37e612211b56ab5))
 
 - Regenerate CHANGELOG.md [skip ci] ([53b506f](https://github.com/aaact-aatia/request-management-tool/commit/53b506f2466b2611a3235875ecb94728d4edda8e))
+
+- Regenerate CHANGELOG.md [skip ci] ([3fd65fd](https://github.com/aaact-aatia/request-management-tool/commit/3fd65fd3e1493888046e83ae8b2c13c22b9531c9))
 
 
 ### Fixed
