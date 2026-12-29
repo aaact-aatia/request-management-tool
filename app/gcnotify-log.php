@@ -69,7 +69,7 @@ if (!$loadFailed) {
 
     $statement = rmt_db_execute(
         $link,
-        "SELECT {$groupExpression} AS group_key, l.id
+        "SELECT {$groupExpression} AS group_key
          FROM tblgcnotifydeliverylog l"
         . $where
         . " GROUP BY {$groupExpression} ORDER BY MAX(l.datecreated) DESC, MAX(l.id) DESC LIMIT ? OFFSET ?",
