@@ -679,7 +679,28 @@ request -o /dev/null -X POST \
     -H "Cookie: PHPSESSID=${edit_session_id}" \
     --data 'form_action=add_log' \
     --data-urlencode 'adminnotes=Request log integration test staff note' \
+    --data-urlencode 'request_subject=Corrected accessibility testing tool' \
+    --data-urlencode 'departmentagency=Secrétariat du Conseil du Trésor du Canada (SCT)' \
+    --data-urlencode 'clientfname=Prepared' \
+    --data-urlencode "clientlname=O'Reilly" \
+    --data-urlencode "clientemail=${test_email}" \
+    --data-urlencode 'clientphone=' \
+    --data-urlencode 'datereceived='"$(date +%Y-%m-%d)" \
+    --data-urlencode 'slatimer='"$(date +%Y-%m-%d)" \
+    --data 'statusid=1' \
+    --data-urlencode "catalogueid=${terminal_catalogue_id}" \
+    --data 'serviceid=0' \
+    --data 'subserviceid=0' \
+    --data 'workerid=8' \
+    --data 'requestlang=en' \
     "${base_url}/editrequest.php?lang=en&id=${created_id}"
+
+combined_save_values=$(db_query "SELECT CONCAT(workerid, '|', COALESCE(request_subject, '')) FROM tbltriage WHERE id = ${created_id}")
+if [[ "$combined_save_values" != '8|Corrected accessibility testing tool' ]]; then
+    printf 'FAIL: adding a communication did not persist the request changes\n' >&2
+    exit 1
+fi
+printf 'PASS: adding a communication also persists request field changes\n'
 
 request \
     -H "Cookie: PHPSESSID=${edit_session_id}" \

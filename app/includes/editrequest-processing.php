@@ -114,6 +114,20 @@ if (!in_array($formAction, ['update_request', 'upload_files', 'add_log'], true))
     $formAction = 'update_request';
 }
 
+if ($formAction === 'add_log') {
+    if (!$canEditCommunicationLogs) {
+        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
+        exit();
+    }
+
+    if (trim((string) $adminnotes) === '') {
+        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
+        exit();
+    }
+}
+
 if (!$canEditStatusAndWorker) {
     $statusid = (string) ($currentRequest['statusid'] ?? '');
     $workerid = (string) ($currentRequest['workerid'] ?? 0);
@@ -261,8 +275,11 @@ $newWorkerIdForHistory = (int) $workerid;
 $statusChanged = ((string) $cstatusid !== (string) $statusid);
 $assignmentChanged = ($previousWorkerIdForHistory !== $newWorkerIdForHistory);
 $isCurrentResolved = rmt_is_terminal_status_id($link, $cstatusid);
+$statusHistoryTransactionStarted = false;
 
 if (in_array($formAction, ['update_request', 'add_log'], true) && ($statusChanged || $assignmentChanged)) {
+    mysqli_begin_transaction($link);
+    $statusHistoryTransactionStarted = true;
     $exactTime = date('Y-m-d H:i:s');
     $statusHistoryColumns = ['requestID', 'statusID', 'changeTimeStamp'];
     $statusHistoryValues = ["'$requestid'", "'$statusid'", "'$exactTime'"];
@@ -436,21 +453,6 @@ if ($formAction === 'upload_files') {
     $_SESSION['edit_section_status'] = ['status' => 'uploadsuccess', 'focus' => 'upload'];
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadsuccess&focus=upload"));
     exit();
-}
-
-if ($formAction === 'add_log') {
-    if (!$canEditCommunicationLogs) {
-        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
-        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
-        exit();
-    }
-
-    $adminnotesTrimmed = trim((string) $adminnotes);
-    if ($adminnotesTrimmed === '') {
-        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
-        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
-        exit();
-    }
 }
 
 // ============================================================================
@@ -783,7 +785,7 @@ $escapeSqlValue = static function ($value, bool $alreadyEscaped) use ($link): st
         : mysqli_real_escape_string($link, (string) $value);
 };
 $safeRequestTitle = mysqli_real_escape_string($link, $requesttitle);
-$safeRequestSubject = $escapeSqlValue($requestSubject, $canEditRequestSubject);
+$safeRequestSubject = mysqli_real_escape_string($link, (string) $requestSubject);
 $sqlClientlname = $escapeSqlValue($clientlname, $canFullFieldEdit);
 $sqlClientfname = $escapeSqlValue($clientfname, $canFullFieldEdit);
 $sqlClientemail = $escapeSqlValue($clientemail, $canFullFieldEdit);
@@ -849,8 +851,14 @@ if (!empty($firstsprintenddate)) {
 $sql .= " WHERE id='$requestuid'";
 $updateSucceeded = mysqli_query($link, $sql);
 if (!$updateSucceeded) {
+    if ($statusHistoryTransactionStarted) {
+        mysqli_rollback($link);
+    }
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update"));
     exit();
+}
+if ($statusHistoryTransactionStarted) {
+    mysqli_commit($link);
 }
 
 $leadManagerNotificationSent = false;
