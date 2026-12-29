@@ -20,29 +20,28 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (requestForm) {
-        const initialValues = new Map();
         let allowNavigation = false;
 
-        Array.from(requestForm.elements).forEach(function (element) {
-            if (!element.name || element.type === 'button' || element.type === 'submit' || element.type === 'file') {
-                return;
-            }
-
-            const initialValue = element.type === 'checkbox' || element.type === 'radio'
-                ? element.checked
-                : element.value;
-            initialValues.set(element, initialValue);
-        });
+        const currentValues = function () {
+            const values = new Map();
+            Array.from(requestForm.elements).forEach(function (element) {
+                if (!element.name || element.disabled || element.type === 'button' || element.type === 'submit' || element.type === 'file') {
+                    return;
+                }
+                if ((element.type === 'checkbox' || element.type === 'radio') && !element.checked) {
+                    return;
+                }
+                if (!values.has(element.name)) {
+                    values.set(element.name, []);
+                }
+                values.get(element.name).push(element.value);
+            });
+            return JSON.stringify(Array.from(values.entries()));
+        };
+        const initialValues = currentValues();
 
         const hasUnsavedChanges = function () {
-            return Array.from(initialValues.entries()).some(function (entry) {
-                const element = entry[0];
-                const initialValue = entry[1];
-                const currentValue = element.type === 'checkbox' || element.type === 'radio'
-                    ? element.checked
-                    : element.value;
-                return currentValue !== initialValue;
-            });
+            return currentValues() !== initialValues;
         };
 
         requestForm.addEventListener('submit', function (event) {
@@ -61,6 +60,12 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         const communicationInput = document.getElementById('adminnotes');
+        const updateRequestButton = requestForm.querySelector('button[name="form_action"][value="update_request"]');
+        if (communicationInput && updateRequestButton) {
+            updateRequestButton.addEventListener('click', function () {
+                communicationInput.setCustomValidity('');
+            });
+        }
         if (communicationInput) {
             communicationInput.addEventListener('input', function () {
                 this.setCustomValidity('');

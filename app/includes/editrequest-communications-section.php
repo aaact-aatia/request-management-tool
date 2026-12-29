@@ -50,7 +50,7 @@ if ($canViewExistingComms) {
 
 <div class="form-group form-buttons">
     <?php if ($canEditCommunicationLogs): ?>
-    <button type="submit" name="form_action" value="add_log" class="btn btn-primary" formnovalidate><?php echo htmlspecialchars($t['add_log_button'], ENT_QUOTES, 'UTF-8'); ?></button>
+    <button type="submit" name="form_action" value="add_log" class="btn btn-primary"><?php echo htmlspecialchars($t['add_log_button'], ENT_QUOTES, 'UTF-8'); ?></button>
     <?php endif; ?>
 </div>
 
