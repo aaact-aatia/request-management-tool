@@ -49,7 +49,7 @@ curl_setopt_array($curl, $curlOptions);
 
 $response = curl_exec($curl);
 $error    = curl_error($curl);
-curl_close($curl);
+unset($curl);
 
 echo '<p>PHP VERSION: ' . phpversion() . '</p>';
 echo '<p>CURL ERROR: ' . ($error ?: 'none') . '</p>';

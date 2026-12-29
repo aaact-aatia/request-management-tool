@@ -318,7 +318,7 @@ function sendEmail($emailAddress, $templateId, $personalisation, array $options 
 		$response = curl_exec($curl);
 		$error = curl_error($curl);
 		$httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
-		curl_close($curl);
+		unset($curl);
 
 		return [
 			'error' => $error,

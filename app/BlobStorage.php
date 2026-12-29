@@ -155,7 +155,7 @@ class AzureBlobStorageManager
             $response = curl_exec($curl);
             $statusCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
             $error = curl_error($curl);
-            curl_close($curl);
+            unset($curl);
 
             if ($response === false || !in_array($statusCode, [200, 202, 204, 404], true)) {
                 error_log('Azure delete failed for blob ' . $blobName . ': HTTP ' . $statusCode . ' ' . $error);
@@ -231,7 +231,7 @@ class AzureBlobStorageManager
         $statusCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $error = curl_error($curl);
 
-        curl_close($curl);
+        unset($curl);
         fclose($fileHandle);
 
         if ($response === false || $statusCode < 200 || $statusCode >= 300) {
