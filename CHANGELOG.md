@@ -475,6 +475,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([d565bac](https://github.com/aaact-aatia/request-management-tool/commit/d565bac7c1e25fa4311c3c9f8ee0394da5a97681))
 
+- Regenerate CHANGELOG.md [skip ci] ([d38ca12](https://github.com/aaact-aatia/request-management-tool/commit/d38ca1223c33cc492eea7cf2d6dd2a23576cf784))
+
 
 ### Fixed
 
@@ -775,6 +777,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Support GC Notify grouping on MySQL 5.7 ([414842d](https://github.com/aaact-aatia/request-management-tool/commit/414842de8b501e342e30916a76c25b1193c5e81f))
 
 - Allow employees to view communications ([bcd0479](https://github.com/aaact-aatia/request-management-tool/commit/bcd0479a3f7d2d8e077d710ce4ec41934cbc5fd1))
+
+- Remove deprecated cURL close calls ([4f95592](https://github.com/aaact-aatia/request-management-tool/commit/4f95592d1e52ddb9c148aae12999fe49776f5060))
 
 
 ### Other
