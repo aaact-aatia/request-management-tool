@@ -275,11 +275,21 @@ $newWorkerIdForHistory = (int) $workerid;
 $statusChanged = ((string) $cstatusid !== (string) $statusid);
 $assignmentChanged = ($previousWorkerIdForHistory !== $newWorkerIdForHistory);
 $isCurrentResolved = rmt_is_terminal_status_id($link, $cstatusid);
-$statusHistoryTransactionStarted = false;
+$requestSaveTransactionStarted = in_array($formAction, ['update_request', 'add_log'], true);
+if ($requestSaveTransactionStarted) {
+    mysqli_begin_transaction($link);
+}
+$failRequestSave = function (string $status = 'failed') use ($link, $requestSaveTransactionStarted, $lang, $requestuid): void {
+    if ($requestSaveTransactionStarted) {
+        mysqli_rollback($link);
+    }
+    $focus = ($status === 'logfailed') ? 'log' : 'update';
+    $fragment = ($focus === 'log') ? '#communications' : '';
+    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=$status&focus=$focus$fragment"));
+    exit();
+};
 
 if (in_array($formAction, ['update_request', 'add_log'], true) && ($statusChanged || $assignmentChanged)) {
-    mysqli_begin_transaction($link);
-    $statusHistoryTransactionStarted = true;
     $exactTime = date('Y-m-d H:i:s');
     $statusHistoryColumns = ['requestID', 'statusID', 'changeTimeStamp'];
     $statusHistoryValues = ["'$requestid'", "'$statusid'", "'$exactTime'"];
@@ -357,7 +367,9 @@ if (in_array($formAction, ['update_request', 'add_log'], true) && ($statusChange
     }
 
     $sql = "INSERT INTO StatusHistory(`" . implode('`,`', $statusHistoryColumns) . "`) VALUES (" . implode(', ', $statusHistoryValues) . ")";
-    mysqli_query($link, $sql);
+    if (!mysqli_query($link, $sql)) {
+        $failRequestSave();
+    }
 
     // Update previous status duration
     if ($statusChanged) {
@@ -371,7 +383,9 @@ if (in_array($formAction, ['update_request', 'add_log'], true) && ($statusChange
             $cBdays = getWorkingDays($row['ChangeTimestamp'], $exactTime, $holidays);
             $prevId = $row['id'];
             $sqlUpdate = "UPDATE StatusHistory SET `DurationInDays` = $cBdays WHERE `id` = '$prevId'";
-            mysqli_query($link, $sqlUpdate);
+            if (!mysqli_query($link, $sqlUpdate)) {
+                $failRequestSave();
+            }
         }
     }
 }
@@ -567,7 +581,9 @@ $personalisation = [
 // Send emails based on status changes and updates
 if (!$isCurrentResolved && $isTargetResolved) {
     // Queue one survey send for newly resolved requests only.
-    mysqli_query($link, "UPDATE tbltriage SET cssurvey = 0 WHERE id = '$requestuid' AND (cssurvey IS NULL)");
+    if (!mysqli_query($link, "UPDATE tbltriage SET cssurvey = 0 WHERE id = '$requestuid' AND (cssurvey IS NULL)")) {
+        $failRequestSave();
+    }
 
 } elseif ($cstatusid != $statusid) {
 }
@@ -616,8 +632,7 @@ if (empty($requestid) || empty($requesttitle) || empty($datereceived) ||
     (in_array($formAction, ['update_request', 'add_log'], true) && $canEditRequestSubject
         && (empty($requestSubject) || $requestSubjectLength > 500)) ||
     empty($statusid) || empty($catalogueid)) {
-    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update"));
-    exit();
+    $failRequestSave();
 }
 
 // ============================================================================
@@ -851,35 +866,8 @@ if (!empty($firstsprintenddate)) {
 $sql .= " WHERE id='$requestuid'";
 $updateSucceeded = mysqli_query($link, $sql);
 if (!$updateSucceeded) {
-    if ($statusHistoryTransactionStarted) {
-        mysqli_rollback($link);
-    }
-    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update"));
-    exit();
+    $failRequestSave();
 }
-if ($statusHistoryTransactionStarted) {
-    mysqli_commit($link);
-}
-
-$leadManagerNotificationSent = false;
-if (!$isCurrentResolved && $isTargetResolved) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'resolved', ['team', 'lead', 'manager'], $personalisation, $workerIdInt);
-    $leadManagerNotificationSent = true;
-} elseif ($ownershipChanged) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'ownership_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
-    $leadManagerNotificationSent = true;
-} elseif ($cstatusid != $statusid) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'status_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
-    $leadManagerNotificationSent = true;
-}
-
-if ($workerIdInt > 0 && $workerIdInt !== $prevWorkerIdInt && !empty($workerRow)) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'reassigned', ['assignee'], $personalisation, $workerIdInt);
-    if (!$leadManagerNotificationSent) {
-        rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'details_updated', ['lead', 'manager'], $personalisation, $workerIdInt);
-    }
-}
-
 rmt_refresh_request_catalogue_snapshot($link, (int) $requestuid);
 
 if ($canFullFieldEdit) {
@@ -894,24 +882,30 @@ if ($canFullFieldEdit) {
         $departmentCommlogId = (int)$departmentRow['id'];
         $updatedDepartmentNotes = rmt_replace_department_agency_note($departmentRow['notes'], $departmentAgency, $departmentNoteLang);
         if ($updatedDepartmentNotes === '') {
-            mysqli_query($link, "UPDATE tblcommlog SET status = '0' WHERE id = '$departmentCommlogId' AND triageid = '$requestuid'");
+            if (!mysqli_query($link, "UPDATE tblcommlog SET status = '0' WHERE id = '$departmentCommlogId' AND triageid = '$requestuid'")) {
+                $failRequestSave();
+            }
         } else {
             $safeDepartmentNotes = mysqli_real_escape_string($link, $updatedDepartmentNotes);
-            mysqli_query($link, "UPDATE tblcommlog SET notes = '$safeDepartmentNotes' WHERE id = '$departmentCommlogId' AND triageid = '$requestuid'");
+            if (!mysqli_query($link, "UPDATE tblcommlog SET notes = '$safeDepartmentNotes' WHERE id = '$departmentCommlogId' AND triageid = '$requestuid'")) {
+                $failRequestSave();
+            }
         }
     } elseif (hasValue($departmentAgency)) {
         $departmentNotes = rmt_replace_department_agency_note('', $departmentAgency, $departmentNoteLang);
         $safeDepartmentNotes = mysqli_real_escape_string($link, $departmentNotes);
-        mysqli_query(
+        if (!mysqli_query(
             $link,
             "INSERT INTO tblcommlog(`triageid`, `dateadded`, `timeadded`, `notes`, `creatorid`, `status`)
              VALUES ('$requestuid', '$todaydate', NOW(), '$safeDepartmentNotes', '$updaterid', '1')"
-        );
+        )) {
+            $failRequestSave();
+        }
     }
 }
 
 // Add communications notes
-if ($canEditCommunicationLogs && !empty($adminnotes)) {
+if ($canEditCommunicationLogs && trim((string) $adminnotes) !== '') {
     if ($requestFieldHistoryEnabled) {
         rmt_append_request_change($generalRequestChanges, 'staff_note_added', null, $adminnotes);
     }
@@ -919,19 +913,27 @@ if ($canEditCommunicationLogs && !empty($adminnotes)) {
     $safeCommunicationLanguage = mysqli_real_escape_string($link, $communicationLanguage);
         $sql = "INSERT INTO tbladminlog(`triageid`, `dateadded`, `timeadded`, `notes`, `language_code`, `creatorid`, `status`)
             VALUES ('$requestuid', '$todaydate', NOW(), '$safeAdminNotes', '$safeCommunicationLanguage', '$updaterid', '1')";
-    mysqli_query($link, $sql);
+    if (!mysqli_query($link, $sql)) {
+            $failRequestSave('logfailed');
+    }
     $communicationLogAdded = true;
 }
 
 // Set NULL for empty dates
 if (isset($dateupdatedu)) {
-    mysqli_query($link, "UPDATE `tbltriage` SET `dateupdated` = NULL WHERE id='$requestuid'");
+    if (!mysqli_query($link, "UPDATE `tbltriage` SET `dateupdated` = NULL WHERE id='$requestuid'")) {
+        $failRequestSave();
+    }
 }
 if ($daterequiredu) {
-    mysqli_query($link, "UPDATE `tbltriage` SET `daterequired` = NULL WHERE id='$requestuid'");
+    if (!mysqli_query($link, "UPDATE `tbltriage` SET `daterequired` = NULL WHERE id='$requestuid'")) {
+        $failRequestSave();
+    }
 }
 if (isset($dateresolvedu)) {
-    mysqli_query($link, "UPDATE `tbltriage` SET `dateresolved` = NULL WHERE id='$requestuid'");
+    if (!mysqli_query($link, "UPDATE `tbltriage` SET `dateresolved` = NULL WHERE id='$requestuid'")) {
+        $failRequestSave();
+    }
 }
 
 $statusNameField = ($lang === 'fr') ? 'namefr' : 'nameen';
@@ -1163,7 +1165,32 @@ if ($requestFieldHistoryEnabled && !empty($generalRequestChanges)) {
             : "'" . mysqli_real_escape_string($link, (string) $change['new']) . "'";
 
         $sqlAudit = "INSERT INTO RequestFieldHistory(`requestID`, `fieldName`, `oldValue`, `newValue`, `actorUserID`, `changeTimeStamp`) VALUES ('$safeRequestId', '$safeField', $oldValueSql, $newValueSql, '$safeActorId', '$auditChangeTime')";
-        mysqli_query($link, $sqlAudit);
+        if (!mysqli_query($link, $sqlAudit)) {
+            $failRequestSave();
+        }
+    }
+}
+
+if ($requestSaveTransactionStarted) {
+    mysqli_commit($link);
+}
+
+$leadManagerNotificationSent = false;
+if (!$isCurrentResolved && $isTargetResolved) {
+    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'resolved', ['team', 'lead', 'manager'], $personalisation, $workerIdInt);
+    $leadManagerNotificationSent = true;
+} elseif ($ownershipChanged) {
+    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'ownership_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
+    $leadManagerNotificationSent = true;
+} elseif ($cstatusid != $statusid) {
+    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'status_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
+    $leadManagerNotificationSent = true;
+}
+
+if ($workerIdInt > 0 && $workerIdInt !== $prevWorkerIdInt && !empty($workerRow)) {
+    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'reassigned', ['assignee'], $personalisation, $workerIdInt);
+    if (!$leadManagerNotificationSent) {
+        rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'details_updated', ['lead', 'manager'], $personalisation, $workerIdInt);
     }
 }
 

@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const currentValues = function () {
             const values = new Map();
             Array.from(requestForm.elements).forEach(function (element) {
-                if (!element.name || element.disabled || element.type === 'button' || element.type === 'submit' || element.type === 'file') {
+                if (!element.name || element.disabled || element.type === 'button' || element.type === 'submit') {
                     return;
                 }
                 if ((element.type === 'checkbox' || element.type === 'radio') && !element.checked) {
@@ -60,10 +60,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         const communicationInput = document.getElementById('adminnotes');
-        const updateRequestButton = requestForm.querySelector('button[name="form_action"][value="update_request"]');
-        if (communicationInput && updateRequestButton) {
-            updateRequestButton.addEventListener('click', function () {
-                communicationInput.setCustomValidity('');
+        const nonLogSubmitButtons = requestForm.querySelectorAll('button[type="submit"], input[type="submit"]');
+        if (communicationInput) {
+            nonLogSubmitButtons.forEach(function (button) {
+                if (button.value !== 'add_log') {
+                    button.addEventListener('click', function () {
+                        communicationInput.setCustomValidity('');
+                    });
+                }
             });
         }
         if (communicationInput) {

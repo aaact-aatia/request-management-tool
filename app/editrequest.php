@@ -724,12 +724,21 @@ include 'includes/template/head.php';
 						$eslatimer = $row['slatimer'];
 						$slatimerValue = (empty($eslatimer) || is_null($eslatimer)) ? $row['datereceived'] : $eslatimer;
 						if ($canEditSlaTimer) {
+							$slatimerMin = date('Y-m-d', strtotime('-1 years'));
+							$slatimerMax = date('Y-m-d', strtotime('+1 years'));
+							$storedSlaTimer = substr((string) $slatimerValue, 0, 10);
+							if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedSlaTimer) && $storedSlaTimer < $slatimerMin) {
+								$slatimerMin = $storedSlaTimer;
+							}
+							if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedSlaTimer) && $storedSlaTimer > $slatimerMax) {
+								$slatimerMax = $storedSlaTimer;
+							}
 						?>
 							<div class="form-group">
 								<label for="slatimer"><span class="field-name"><?php echo $t['reset_sla_timer']; ?>:</span></label>
 								<input type="date" class="form-control" id="slatimer" name="slatimer"
-									min="<?php echo date('Y-m-d', strtotime('-1 years')); ?>"
-									max="<?php echo date('Y-m-d', strtotime('+1 years')); ?>"
+									min="<?php echo htmlspecialchars($slatimerMin, ENT_QUOTES, 'UTF-8'); ?>"
+									max="<?php echo htmlspecialchars($slatimerMax, ENT_QUOTES, 'UTF-8'); ?>"
 									value="<?php echo htmlspecialchars($slatimerValue, ENT_QUOTES, 'UTF-8'); ?>" required />
 							</div>
 						<?php } else { ?>
