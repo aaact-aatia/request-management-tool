@@ -277,17 +277,18 @@ $newWorkerIdForHistory = (int) $workerid;
 $statusChanged = ((string) $cstatusid !== (string) $statusid);
 $assignmentChanged = ($previousWorkerIdForHistory !== $newWorkerIdForHistory);
 $isCurrentResolved = rmt_is_terminal_status_id($link, $cstatusid);
-$requestSaveTransactionStarted = in_array($formAction, ['update_request', 'add_log'], true);
+$requestSaveTransactionStarted = in_array($formAction, ['update_request', 'add_log', 'upload_files'], true);
+$requestSaveCommitted = false;
 $storageManager = null;
 $uploadedBlobCodes = [];
 if ($requestSaveTransactionStarted) {
     mysqli_begin_transaction($link);
 }
-$rollbackRequestSave = function () use ($link, $requestSaveTransactionStarted, &$storageManager, &$uploadedBlobCodes): void {
-    if ($requestSaveTransactionStarted) {
+$rollbackRequestSave = function () use ($link, $requestSaveTransactionStarted, &$requestSaveCommitted, &$storageManager, &$uploadedBlobCodes): void {
+    if ($requestSaveTransactionStarted && !$requestSaveCommitted) {
         mysqli_rollback($link);
     }
-    if ($storageManager instanceof AzureBlobStorageManager) {
+    if (!$requestSaveCommitted && $storageManager instanceof AzureBlobStorageManager) {
         foreach ($uploadedBlobCodes as $uploadedBlobCode) {
             $storageManager->deleteBlob($uploadedBlobCode);
         }
@@ -487,6 +488,9 @@ if ($formAction === 'upload_files') {
         }
     }
 
+    mysqli_commit($link);
+    $requestSaveCommitted = true;
+    $uploadedBlobCodes = [];
     $_SESSION['edit_section_status'] = ['status' => 'uploadsuccess', 'focus' => 'upload'];
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadsuccess&focus=upload"));
     exit();
@@ -1198,25 +1202,31 @@ if ($requestFieldHistoryEnabled && !empty($generalRequestChanges)) {
 
 if ($requestSaveTransactionStarted) {
     mysqli_commit($link);
+    $requestSaveCommitted = true;
+    $uploadedBlobCodes = [];
 }
 
-$leadManagerNotificationSent = false;
-if (!$isCurrentResolved && $isTargetResolved) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'resolved', ['team', 'lead', 'manager'], $personalisation, $workerIdInt);
-    $leadManagerNotificationSent = true;
-} elseif ($ownershipChanged) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'ownership_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
-    $leadManagerNotificationSent = true;
-} elseif ($cstatusid != $statusid) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'status_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
-    $leadManagerNotificationSent = true;
-}
-
-if ($workerIdInt > 0 && $workerIdInt !== $prevWorkerIdInt && !empty($workerRow)) {
-    rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'reassigned', ['assignee'], $personalisation, $workerIdInt);
-    if (!$leadManagerNotificationSent) {
-        rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'details_updated', ['lead', 'manager'], $personalisation, $workerIdInt);
+try {
+    $leadManagerNotificationSent = false;
+    if (!$isCurrentResolved && $isTargetResolved) {
+        rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'resolved', ['team', 'lead', 'manager'], $personalisation, $workerIdInt);
+        $leadManagerNotificationSent = true;
+    } elseif ($ownershipChanged) {
+        rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'ownership_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
+        $leadManagerNotificationSent = true;
+    } elseif ($cstatusid != $statusid) {
+        rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'status_changed', ['lead', 'manager'], $personalisation, $workerIdInt);
+        $leadManagerNotificationSent = true;
     }
+
+    if ($workerIdInt > 0 && $workerIdInt !== $prevWorkerIdInt && !empty($workerRow)) {
+        rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'reassigned', ['assignee'], $personalisation, $workerIdInt);
+        if (!$leadManagerNotificationSent) {
+            rmt_send_internal_notifications($link, $requestuidInt, $contactid, (int) $serviceid, (int) $subserviceid, 'details_updated', ['lead', 'manager'], $personalisation, $workerIdInt);
+        }
+    }
+} catch (Throwable $notificationException) {
+    error_log('Request saved but notification delivery failed: ' . $notificationException->getMessage());
 }
 
 // Redirect on success.
@@ -1235,10 +1245,10 @@ if ($communicationLogAdded) {
 header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=success&focus=update"));
 exit();
 } catch (mysqli_sql_exception $exception) {
-    if (!empty($requestSaveTransactionStarted)) {
+    if (!empty($requestSaveTransactionStarted) && empty($requestSaveCommitted)) {
         mysqli_rollback($link);
     }
-    if (!empty($storageManager) && $storageManager instanceof AzureBlobStorageManager) {
+    if (empty($requestSaveCommitted) && !empty($storageManager) && $storageManager instanceof AzureBlobStorageManager) {
         foreach (($uploadedBlobCodes ?? []) as $uploadedBlobCode) {
             $storageManager->deleteBlob($uploadedBlobCode);
         }
