@@ -1604,7 +1604,7 @@ require_once __DIR__ . '/includes/csrf.php';
 				}
 			}
 
-			$canViewStaffLogs = rmt_has_admin_access() || in_array((int)($_SESSION['atype'] ?? 0), [3, 4, 6], true);
+			$canViewStaffLogs = canViewCommunicationLogs();
 			if ($canViewStaffLogs) {
 				$adminLogResult = mysqli_query(
 					$link,

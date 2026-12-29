@@ -22,7 +22,7 @@
 
 <?php
 $canEditCommunicationLogs = in_array((int)($_SESSION['atype'] ?? 0), [3, 4, 5], true) || rmt_has_admin_access();
-$canViewExistingComms = rmt_has_admin_access() || in_array((int)($_SESSION['atype'] ?? 0), [3, 4, 6], true);
+$canViewExistingComms = canViewCommunicationLogs();
 $existingCommsCount = 0;
 $existingComms = [];
 if ($canViewExistingComms) {

@@ -79,6 +79,11 @@ function canEditRequests() {
         || (isset($_SESSION['atype']) && in_array($_SESSION['atype'], [3, 4, 5]));
 }
 
+function canViewCommunicationLogs() {
+    return rmt_has_admin_access()
+        || (isset($_SESSION['atype']) && in_array((int) $_SESSION['atype'], [3, 4, 5], true));
+}
+
 function canDeleteRequests() {
     // If in test mode, only use tested atype permissions, not superuser flags
     $inTestMode = isRoleTestMode();

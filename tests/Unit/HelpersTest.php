@@ -203,6 +203,19 @@ class HelpersTest extends TestCase
         $this->assertFalse(canEditRequests());
     }
 
+    public function testCanViewCommunicationLogs()
+    {
+        foreach ([3, 4, 5] as $type) {
+            $_SESSION['atype'] = $type;
+            $this->assertTrue(canViewCommunicationLogs(), "Account type $type should be able to view communication logs");
+        }
+
+        $_SESSION['atype'] = 6;
+        $_SESSION['is_admin'] = 0;
+        $_SESSION['is_superuser'] = 0;
+        $this->assertFalse(canViewCommunicationLogs());
+    }
+
     public function testCanManageSLA()
     {
         $allowedTypes = [3];

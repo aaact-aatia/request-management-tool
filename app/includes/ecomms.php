@@ -8,6 +8,7 @@ $translations = require(__DIR__ . '/../lang/' . $lang . '.php');
 
 // Grab MySQL connection
 require('../sql.php');
+require_once __DIR__ . '/helpers.php';
 
 // Now first get the ID
 $triageid = $_GET['id'];
@@ -19,8 +20,8 @@ if (!empty($triageid)) {
 	</header>
 	<div class="modal-body">		
 		<?php
-		// Check if the account is admin level to show this option 
-	if (rmt_has_admin_access() || $_SESSION['atype']==3 || $_SESSION['atype']==4 || $_SESSION['atype'] == '6') {
+		// Check if the account can view communications.
+	if (canViewCommunicationLogs()) {
 		$sql2 = "SELECT * FROM tbladminlog WHERE triageid = '$triageid' AND status = '1' ORDER BY id DESC";
 		//echo $sql;
 		
