@@ -114,6 +114,20 @@ if (!in_array($formAction, ['update_request', 'upload_files', 'add_log'], true))
     $formAction = 'update_request';
 }
 
+if ($formAction === 'add_log') {
+    if (!$canEditCommunicationLogs) {
+        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
+        exit();
+    }
+
+    if (trim((string) $adminnotes) === '') {
+        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
+        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
+        exit();
+    }
+}
+
 if (!$canEditStatusAndWorker) {
     $statusid = (string) ($currentRequest['statusid'] ?? '');
     $workerid = (string) ($currentRequest['workerid'] ?? 0);
@@ -126,7 +140,7 @@ if (!$canFullFieldEdit) {
     $clientemail = (string) ($currentRequest['clientemail'] ?? '');
     $clientphone = (string) ($currentRequest['clientphone'] ?? '');
     $datereceived = (string) ($currentRequest['datereceived'] ?? '');
-    $daterequired = $currentRequest['daterequired'] ?? NULL;
+    $daterequired = $currentRequest['daterequired'] ?? null;
     $bdm = (string) ($currentRequest['bdm'] ?? 0);
     $attach1 = (string) ($currentRequest['attach1'] ?? '');
     $attach2 = (string) ($currentRequest['attach2'] ?? '');
@@ -261,8 +275,11 @@ $newWorkerIdForHistory = (int) $workerid;
 $statusChanged = ((string) $cstatusid !== (string) $statusid);
 $assignmentChanged = ($previousWorkerIdForHistory !== $newWorkerIdForHistory);
 $isCurrentResolved = rmt_is_terminal_status_id($link, $cstatusid);
+$statusHistoryTransactionStarted = false;
 
-if ($formAction === 'update_request' && ($statusChanged || $assignmentChanged)) {
+if (in_array($formAction, ['update_request', 'add_log'], true) && ($statusChanged || $assignmentChanged)) {
+    mysqli_begin_transaction($link);
+    $statusHistoryTransactionStarted = true;
     $exactTime = date('Y-m-d H:i:s');
     $statusHistoryColumns = ['requestID', 'statusID', 'changeTimeStamp'];
     $statusHistoryValues = ["'$requestid'", "'$statusid'", "'$exactTime'"];
@@ -438,42 +455,6 @@ if ($formAction === 'upload_files') {
     exit();
 }
 
-if ($formAction === 'add_log') {
-    if (!$canEditCommunicationLogs) {
-        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
-        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
-        exit();
-    }
-
-    $adminnotesTrimmed = trim((string) $adminnotes);
-    if ($adminnotesTrimmed === '') {
-        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
-        header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
-        exit();
-    }
-
-    $safeAdminNotes = mysqli_real_escape_string($link, $adminnotesTrimmed);
-    $safeCommunicationLanguage = mysqli_real_escape_string($link, $communicationLanguage);
-    $sql = "INSERT INTO tbladminlog(`triageid`, `dateadded`, `timeadded`, `notes`, `language_code`, `creatorid`, `status`) VALUES ('$requestuid', '$todaydate', NOW(), '$safeAdminNotes', '$safeCommunicationLanguage', '$updaterid', '1')";
-    mysqli_query($link, $sql);
-
-    $touchDateUpdated = mysqli_real_escape_string($link, getTodayDate());
-    mysqli_query($link, "UPDATE tbltriage SET dateupdated='$touchDateUpdated', updaterid='" . (int) $updaterid . "' WHERE id='$requestuid'");
-
-    if (rmt_table_has_column($link, 'RequestFieldHistory', 'requestID')) {
-        $auditChangeTime = date('Y-m-d H:i:s');
-        $safeRequestId = mysqli_real_escape_string($link, (string) $requestid);
-        $safeField = mysqli_real_escape_string($link, 'staff_note_added');
-        $newValueSql = "'" . mysqli_real_escape_string($link, $adminnotesTrimmed) . "'";
-        $sqlAudit = "INSERT INTO RequestFieldHistory(`requestID`, `fieldName`, `oldValue`, `newValue`, `actorUserID`, `changeTimeStamp`) VALUES ('$safeRequestId', '$safeField', NULL, $newValueSql, '" . (int) $updaterid . "', '$auditChangeTime')";
-        mysqli_query($link, $sqlAudit);
-    }
-
-    $_SESSION['edit_section_status'] = ['status' => 'logsuccess', 'focus' => 'log'];
-    header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logsuccess&focus=log#communications"));
-    exit();
-}
-
 // ============================================================================
 // TEAM ASSIGNMENT & EMAIL NOTIFICATIONS
 // ============================================================================
@@ -632,7 +613,7 @@ if ($workerIdInt > 0 && $workerIdInt !== $prevWorkerIdInt) {
 
 $requestSubjectLength = function_exists('mb_strlen') ? mb_strlen($requestSubject, 'UTF-8') : strlen($requestSubject);
 if (empty($requestid) || empty($requesttitle) || empty($datereceived) ||
-    ($formAction === 'update_request' && $canEditRequestSubject
+    (in_array($formAction, ['update_request', 'add_log'], true) && $canEditRequestSubject
         && (empty($requestSubject) || $requestSubjectLength > 500)) ||
     empty($statusid) || empty($catalogueid)) {
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update"));
@@ -798,39 +779,57 @@ if ($requestFieldHistoryEnabled && $canFullFieldEdit) {
     );
 }
 
+$escapeSqlValue = static function ($value, bool $alreadyEscaped) use ($link): string {
+    return $alreadyEscaped
+        ? (string) $value
+        : mysqli_real_escape_string($link, (string) $value);
+};
 $safeRequestTitle = mysqli_real_escape_string($link, $requesttitle);
-$safeRequestSubject = mysqli_real_escape_string($link, $requestSubject);
+$safeRequestSubject = mysqli_real_escape_string($link, (string) $requestSubject);
+$sqlClientlname = $escapeSqlValue($clientlname, $canFullFieldEdit);
+$sqlClientfname = $escapeSqlValue($clientfname, $canFullFieldEdit);
+$sqlClientemail = $escapeSqlValue($clientemail, $canFullFieldEdit);
+$sqlClientphone = $escapeSqlValue($clientphone, $canFullFieldEdit);
+$sqlDatereceived = $escapeSqlValue($datereceived, $canFullFieldEdit);
+$sqlDaterequired = $daterequired === null ? '' : $escapeSqlValue($daterequired, $canFullFieldEdit);
+$sqlSlaTimer = $escapeSqlValue($slatimer, $canEditSlaTimer);
+$sqlBdm = $escapeSqlValue($bdm, $canFullFieldEdit);
+$sqlAttach1 = $escapeSqlValue($attach1, $canFullFieldEdit);
+$sqlAttach2 = $escapeSqlValue($attach2, $canFullFieldEdit);
+$sqlAttach3 = $escapeSqlValue($attach3, $canFullFieldEdit);
+$sqlSprintSchedule = $escapeSqlValue($sprintschedule, $canFullFieldEdit);
+$sqlSprintDefects = $escapeSqlValue($sprintdefects, $canFullFieldEdit);
 $sql = "UPDATE `tbltriage` SET
     `title` = '$safeRequestTitle',
     `request_subject` = " . ($requestSubject === '' ? 'NULL' : "'$safeRequestSubject'") . ",
-    `clientlname` = '$clientlname',
-    `clientfname` = '$clientfname',
-    `clientemail` = '$clientemail',
-    `clientphone` = '$clientphone',
-    `datereceived` = '$datereceived',
+    `clientlname` = '$sqlClientlname',
+    `clientfname` = '$sqlClientfname',
+    `clientemail` = '$sqlClientemail',
+    `clientphone` = '$sqlClientphone',
+    `datereceived` = '$sqlDatereceived',
     `dateupdated` = '$dateupdated',
-    `slatimer` = '$slatimer',
+    `slatimer` = '$sqlSlaTimer',
     `statusid` = '$statusid',
-    `bdm` = '$bdm',
-    `attach1` = '$attach1',
-    `attach2` = '$attach2',
-    `attach3` = '$attach3',
+    `bdm` = '$sqlBdm',
+    `attach1` = '$sqlAttach1',
+    `attach2` = '$sqlAttach2',
+    `attach3` = '$sqlAttach3',
     `catalogueid` = '$catalogueid',
     `serviceid` = '$serviceid',
     `subserviceid` = '$subserviceid',
     `updaterid` = '$updaterid',
     `workerid` = '$workerid',
-    `sprintschedule` = '$sprintschedule',
-    `sprintdefects` = '$sprintdefects',
+    `sprintschedule` = '$sqlSprintSchedule',
+    `sprintdefects` = '$sqlSprintDefects',
     `audienceid` = '$audienceid'";
 
 // Add optional sprint fields if they exist in the database
 if (!empty($sprintschedule)) {
-    $sql .= ", `sprintschedule` = '$sprintschedule'";
+    $sql .= ", `sprintschedule` = '$sqlSprintSchedule'";
 }
 
 if (!empty($sprintdefects)) {
-    $sql .= ", `sprintdefects` = '$sprintdefects'";
+    $sql .= ", `sprintdefects` = '$sqlSprintDefects'";
 }
 
 if (!empty($dateresolved)) {
@@ -838,7 +837,7 @@ if (!empty($dateresolved)) {
 }
 
 if (!empty($daterequired)) {
-    $sql .= ", `daterequired` = '$daterequired'";
+    $sql .= ", `daterequired` = '$sqlDaterequired'";
 }
 
 if (!empty($firstsprintstartdate)) {
@@ -852,8 +851,14 @@ if (!empty($firstsprintenddate)) {
 $sql .= " WHERE id='$requestuid'";
 $updateSucceeded = mysqli_query($link, $sql);
 if (!$updateSucceeded) {
+    if ($statusHistoryTransactionStarted) {
+        mysqli_rollback($link);
+    }
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=failed&focus=update"));
     exit();
+}
+if ($statusHistoryTransactionStarted) {
+    mysqli_commit($link);
 }
 
 $leadManagerNotificationSent = false;
