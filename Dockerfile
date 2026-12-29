@@ -15,12 +15,15 @@ RUN composer install \
 
 FROM ${PHP_IMAGE}
 
-RUN apt-get update && apt-get install -y --no-install-recommends unzip curl git \
+RUN apt-get update && apt-get install -y --no-install-recommends unzip curl git ca-certificates \
 	&& docker-php-ext-install mysqli pdo pdo_mysql \
 	&& a2enmod rewrite \
 	&& printf 'ServerName localhost\n' > /etc/apache2/conf-available/servername.conf \
 	&& a2enconf servername \
 	&& rm -rf /var/lib/apt/lists/*
+
+COPY certs/goc-gdc-root-a.cer /usr/local/share/ca-certificates/goc-gdc-root-a.crt
+RUN update-ca-certificates
 
 WORKDIR /var/www/html
 
