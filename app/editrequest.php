@@ -469,17 +469,30 @@ include 'includes/template/head.php';
 								$contactid = 1;
 							}
 
+							$currentWorkerId = (int) ($row['workerid'] ?? 0);
+							$currentWorkerIncluded = false;
 							$result2 = mysqli_query($link, "SELECT * FROM tblusers WHERE status='1' AND atype <= 5 ORDER BY firstname ASC, lastname ASC");
 							while ($row2 = mysqli_fetch_array($result2)) {
 								$tarray = array_filter(explode(",", $row2['team']));
 								if ($contactid && !in_array($contactid, $tarray)) {
 									continue;
 								}
+								$isCurrentWorker = $currentWorkerId === (int) $row2['id'];
+								$currentWorkerIncluded = $currentWorkerIncluded || $isCurrentWorker;
 							?>
-								<option value="<?php echo $row2['id']; ?>" <?php if ($row['workerid'] == $row2['id']) { ?>selected<?php } ?>>
-									<?php echo $row2['firstname']; ?> <?php echo $row2['lastname']; ?>
+								<option value="<?php echo (int) $row2['id']; ?>" <?php echo $isCurrentWorker ? 'selected' : ''; ?>>
+									<?php echo htmlspecialchars($row2['firstname'] . ' ' . $row2['lastname'], ENT_QUOTES, 'UTF-8'); ?>
 								</option>
 							<?php } ?>
+							<?php if ($currentWorkerId > 0 && !$currentWorkerIncluded):
+								$currentWorkerResult = mysqli_query($link, "SELECT firstname, lastname FROM tblusers WHERE id = '$currentWorkerId' LIMIT 1");
+								$currentWorker = $currentWorkerResult ? mysqli_fetch_assoc($currentWorkerResult) : null;
+								if ($currentWorker):
+							?>
+								<option value="<?php echo $currentWorkerId; ?>" selected>
+									<?php echo htmlspecialchars(trim((string) $currentWorker['firstname'] . ' ' . (string) $currentWorker['lastname']), ENT_QUOTES, 'UTF-8'); ?>
+								</option>
+							<?php endif; endif; ?>
 						</select>
 						<?php if (!$canEditWorkerid): ?>
 							<input type="hidden" name="workerid" value="<?php echo (int)($row['workerid'] ?? 0); ?>" />
