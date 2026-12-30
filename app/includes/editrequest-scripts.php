@@ -26,6 +26,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (requestForm) {
         let allowNavigation = false;
+        const requestId = <?= json_encode((int) ($requestuid ?? 0)) ?>;
+        const status = <?= json_encode((string) ($status ?? '')) ?>;
+        const savedStateKey = 'rmt-edit-saved-' + requestId;
 
         const currentValues = function () {
             const values = new Map();
@@ -49,7 +52,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             return JSON.stringify(Array.from(values.entries()));
         };
-        const initialValues = currentValues();
+        let initialValues = currentValues();
+        if (['success', 'uploadsuccess', 'logsuccess', 'resolvedemailsent'].includes(status)) {
+            sessionStorage.setItem(savedStateKey, String(Date.now()));
+        } else if (status !== '') {
+            sessionStorage.removeItem(savedStateKey);
+        }
 
         const hasUnsavedChanges = function () {
             return currentValues() !== initialValues;
@@ -99,6 +107,12 @@ document.addEventListener('DOMContentLoaded', function () {
         window.addEventListener('pageshow', function (event) {
             if (!event.persisted) {
                 return;
+            }
+
+            const savedAt = Number(sessionStorage.getItem(savedStateKey) || 0);
+            if (savedAt > 0 && Date.now() - savedAt < 300000) {
+                initialValues = currentValues();
+                sessionStorage.removeItem(savedStateKey);
             }
 
             document.querySelectorAll(
