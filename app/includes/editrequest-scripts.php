@@ -26,33 +26,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (requestForm) {
         let allowNavigation = false;
+        let isDirty = false;
         const requestId = <?= json_encode((int) ($requestuid ?? 0)) ?>;
         const status = <?= json_encode((string) ($status ?? '')) ?>;
         const savedStateKey = 'rmt-edit-saved-' + requestId;
 
-        const currentValues = function () {
-            const values = new Map();
-            Array.from(requestForm.elements).forEach(function (element) {
-                if (
-                    !element.name
-                    || element.disabled
-                    || element.type === 'button'
-                    || element.type === 'submit'
-                    || element.type === 'file'
-                ) {
-                    return;
-                }
-                if ((element.type === 'checkbox' || element.type === 'radio') && !element.checked) {
-                    return;
-                }
-                if (!values.has(element.name)) {
-                    values.set(element.name, []);
-                }
-                values.get(element.name).push(element.value);
-            });
-            return JSON.stringify(Array.from(values.entries()));
-        };
-        let initialValues = currentValues();
         if (['success', 'logsuccess'].includes(status)) {
             sessionStorage.setItem(savedStateKey, String(Date.now()));
         } else if (status !== '') {
@@ -60,8 +38,30 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const hasUnsavedChanges = function () {
-            return currentValues() !== initialValues;
+            return isDirty;
         };
+
+        const trackFieldChange = function (event) {
+            const field = event.target;
+            if (
+                field instanceof HTMLInputElement
+                || field instanceof HTMLSelectElement
+                || field instanceof HTMLTextAreaElement
+            ) {
+                if (
+                    field.name
+                    && !field.disabled
+                    && !field.readOnly
+                    && field.type !== 'file'
+                    && field.type !== 'button'
+                    && field.type !== 'submit'
+                ) {
+                    isDirty = true;
+                }
+            }
+        };
+        requestForm.addEventListener('input', trackFieldChange);
+        requestForm.addEventListener('change', trackFieldChange);
 
         requestForm.addEventListener('submit', function (event) {
             const submitterValue = event.submitter ? event.submitter.value : '';
@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const savedAt = Number(sessionStorage.getItem(savedStateKey) || 0);
             if (savedAt > 0 && Date.now() - savedAt < 300000) {
-                initialValues = currentValues();
+                isDirty = false;
                 sessionStorage.removeItem(savedStateKey);
             }
 
