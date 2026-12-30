@@ -481,6 +481,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([6bc7957](https://github.com/aaact-aatia/request-management-tool/commit/6bc795734baf11b1d36a4065a7ee8579887a455b))
 
+- Regenerate CHANGELOG.md [skip ci] ([d08bf02](https://github.com/aaact-aatia/request-management-tool/commit/d08bf02b3a17a72b42819b090bc95b898df87c5a))
+
 
 ### Fixed
 
@@ -801,6 +803,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Preserve omitted request assignees ([c02288a](https://github.com/aaact-aatia/request-management-tool/commit/c02288a6daedc97eb956c6be72eecd05ad1436ca))
 
 - Make save failure cleanup resilient ([b9f2a67](https://github.com/aaact-aatia/request-management-tool/commit/b9f2a674292f93383888eceb345263e579a2abc8))
+
+- Show empty state for catalogue report chart ([b9d0781](https://github.com/aaact-aatia/request-management-tool/commit/b9d07812c9d8d5fdbd26993aa1bcb956f30336ec))
 
 
 ### Other
