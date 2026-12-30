@@ -66,6 +66,14 @@ case "$MAX_FILES:$MAX_SIZE_MB" in
         exit 1
         ;;
 esac
+while [ "${MAX_FILES#0}" != "$MAX_FILES" ]; do
+    MAX_FILES=${MAX_FILES#0}
+done
+while [ "${MAX_SIZE_MB#0}" != "$MAX_SIZE_MB" ]; do
+    MAX_SIZE_MB=${MAX_SIZE_MB#0}
+done
+MAX_FILES="${MAX_FILES:-0}"
+MAX_SIZE_MB="${MAX_SIZE_MB:-0}"
 if [ "$MAX_FILES" -lt 1 ] || [ "$MAX_SIZE_MB" -lt 1 ]; then
     echo "FILE_UPLOAD_MAX_FILES and FILE_UPLOAD_MAX_SIZE_MB must be positive integers." >&2
     exit 1
