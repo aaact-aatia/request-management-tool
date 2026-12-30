@@ -77,6 +77,16 @@ $oversizedUpload['size'] = [2 * 1024 * 1024];
 $oversizedResult = rmt_validate_uploaded_files($oversizedUpload, 'en');
 check(count($oversizedResult['files']) === 0 && str_contains($oversizedResult['errors'][0] ?? '', 'exceeds'), 'oversized upload is rejected');
 
+$emptyUpload = $validUpload;
+$emptyUpload['name'] = ['empty.txt'];
+$emptyUpload['size'] = [0];
+$emptyResult = rmt_validate_uploaded_files($emptyUpload, 'en');
+check(
+    count($emptyResult['files']) === 0
+        && str_contains($emptyResult['errors'][0] ?? '', 'is empty and cannot be uploaded'),
+    'empty upload is rejected with an accurate message'
+);
+
 $tooManyUploads = $validUpload;
 $configuredMaxFiles = rmt_file_upload_policy()['max_files'];
 $tooManyUploads['name'] = array_fill(0, $configuredMaxFiles + 1, 'extra.docx');
@@ -93,6 +103,13 @@ check(str_contains($failedResult['errors'][0] ?? '', 'Upload failed'), 'PHP uplo
 
 $frenchInvalidTypeResult = rmt_validate_uploaded_files($invalidType, 'fr');
 check(str_contains($frenchInvalidTypeResult['errors'][0] ?? '', 'Type de fichier'), 'French validation errors are returned');
+
+$frenchEmptyResult = rmt_validate_uploaded_files($emptyUpload, 'fr');
+check(
+    str_contains($frenchEmptyResult['errors'][0] ?? '', 'est vide')
+        && str_contains($frenchEmptyResult['errors'][0] ?? '', 'ne peut pas être téléversé'),
+    'French empty-file validation error is returned'
+);
 
 @unlink($sourcePath);
 @rmdir($storageDirectory);

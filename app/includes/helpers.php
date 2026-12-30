@@ -405,7 +405,14 @@ function rmt_validate_uploaded_files(array $fileUpload, string $lang = 'en'): ar
             continue;
         }
 
-        if ($size <= 0 || $size > (int) $policy['max_file_size_bytes']) {
+        if ($size <= 0) {
+            $errorMessages[] = $language === 'fr'
+                ? sprintf('Le fichier "%s" est vide et ne peut pas être téléversé.', $originalName)
+                : sprintf('File "%s" is empty and cannot be uploaded.', $originalName);
+            continue;
+        }
+
+        if ($size > (int) $policy['max_file_size_bytes']) {
             $errorMessages[] = $language === 'fr'
                 ? sprintf('Le fichier "%s" depasse la limite de %d Mo.', $originalName, (int) $policy['max_file_size_mb'])
                 : sprintf('File "%s" exceeds the %d MB limit.', $originalName, (int) $policy['max_file_size_mb']);
