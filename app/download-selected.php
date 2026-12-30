@@ -56,8 +56,7 @@ foreach ($fileCodes as $fileCode) {
         exit;
     }
 
-    $originalName = basename((string) ($file['name'] ?? 'attachment'));
-    $safeName = preg_replace('/[^A-Za-z0-9_.-]/', '_', $originalName) ?: 'attachment';
+    $safeName = rmt_safe_download_filename((string) ($file['name'] ?? 'attachment'), 'attachment');
     $candidateName = $safeName;
     $suffix = 2;
     while (isset($usedNames[strtolower($candidateName)])) {
