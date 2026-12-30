@@ -26,11 +26,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (requestForm) {
         let allowNavigation = false;
+        const requestId = <?= json_encode((int) ($requestuid ?? 0)) ?>;
+        const status = <?= json_encode((string) ($status ?? '')) ?>;
+        const savedStateKey = 'rmt-edit-saved-' + requestId;
 
         const currentValues = function () {
             const values = new Map();
             Array.from(requestForm.elements).forEach(function (element) {
-                if (!element.name || element.disabled || element.type === 'button' || element.type === 'submit') {
+                if (
+                    !element.name
+                    || element.disabled
+                    || element.type === 'button'
+                    || element.type === 'submit'
+                    || element.type === 'file'
+                ) {
                     return;
                 }
                 if ((element.type === 'checkbox' || element.type === 'radio') && !element.checked) {
@@ -43,7 +52,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             return JSON.stringify(Array.from(values.entries()));
         };
-        const initialValues = currentValues();
+        let initialValues = currentValues();
+        if (['success', 'logsuccess'].includes(status)) {
+            sessionStorage.setItem(savedStateKey, String(Date.now()));
+        } else if (status !== '') {
+            sessionStorage.removeItem(savedStateKey);
+        }
 
         const hasUnsavedChanges = function () {
             return currentValues() !== initialValues;
@@ -88,6 +102,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
             event.preventDefault();
             event.returnValue = '<?php echo addslashes(htmlspecialchars($t['unsaved_changes_warning'], ENT_QUOTES, 'UTF-8')); ?>';
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) {
+                return;
+            }
+
+            const savedAt = Number(sessionStorage.getItem(savedStateKey) || 0);
+            if (savedAt > 0 && Date.now() - savedAt < 300000) {
+                initialValues = currentValues();
+                sessionStorage.removeItem(savedStateKey);
+            }
+
+            document.querySelectorAll(
+                '#update-status-message, #upload-status-message, #log-status-message'
+            ).forEach(function (statusMessage) {
+                statusMessage.hidden = true;
+            });
+            allowNavigation = false;
         });
     }
 
