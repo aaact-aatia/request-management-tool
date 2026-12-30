@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (requestForm) {
         let allowNavigation = false;
         let isDirty = false;
+        const initialFieldValues = new WeakMap();
+        const touchedFields = new Set();
         const requestId = <?= json_encode((int) ($requestuid ?? 0)) ?>;
         const status = <?= json_encode((string) ($status ?? '')) ?>;
         const savedStateKey = 'rmt-edit-saved-' + requestId;
@@ -40,6 +42,28 @@ document.addEventListener('DOMContentLoaded', function () {
         const hasUnsavedChanges = function () {
             return isDirty;
         };
+
+        const fieldState = function (field) {
+            return (field.type === 'checkbox' || field.type === 'radio')
+                ? String(field.checked)
+                : field.value;
+        };
+
+        Array.from(requestForm.elements).forEach(function (field) {
+            if (
+                (field instanceof HTMLInputElement
+                    || field instanceof HTMLSelectElement
+                    || field instanceof HTMLTextAreaElement)
+                && field.name
+                && !field.disabled
+                && !field.readOnly
+                && field.type !== 'file'
+                && field.type !== 'button'
+                && field.type !== 'submit'
+            ) {
+                initialFieldValues.set(field, fieldState(field));
+            }
+        });
 
         const trackFieldChange = function (event) {
             const field = event.target;
@@ -56,12 +80,25 @@ document.addEventListener('DOMContentLoaded', function () {
                     && field.type !== 'button'
                     && field.type !== 'submit'
                 ) {
-                    isDirty = true;
+                    touchedFields.add(field);
+                    isDirty = Array.from(touchedFields).some(function (touchedField) {
+                        return fieldState(touchedField) !== initialFieldValues.get(touchedField);
+                    });
                 }
             }
         };
-        requestForm.addEventListener('input', trackFieldChange);
-        requestForm.addEventListener('change', trackFieldChange);
+        requestForm.addEventListener('focusin', function (event) {
+            const field = event.target;
+            if (!initialFieldValues.has(field)) {
+                initialFieldValues.set(field, fieldState(field));
+            }
+        });
+        if (window.jQuery) {
+            window.jQuery(requestForm).on('input change', trackFieldChange);
+        } else {
+            requestForm.addEventListener('input', trackFieldChange);
+            requestForm.addEventListener('change', trackFieldChange);
+        }
 
         requestForm.addEventListener('submit', function (event) {
             const submitterValue = event.submitter ? event.submitter.value : '';
@@ -111,6 +148,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const savedAt = Number(sessionStorage.getItem(savedStateKey) || 0);
             if (savedAt > 0 && Date.now() - savedAt < 300000) {
+                touchedFields.forEach(function (field) {
+                    initialFieldValues.set(field, fieldState(field));
+                });
                 isDirty = false;
                 sessionStorage.removeItem(savedStateKey);
             }
