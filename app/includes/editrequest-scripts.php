@@ -26,33 +26,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (requestForm) {
         let allowNavigation = false;
+        let isDirty = false;
+        const initialFieldValues = new Map();
+        const touchedFieldNames = new Set();
         const requestId = <?= json_encode((int) ($requestuid ?? 0)) ?>;
         const status = <?= json_encode((string) ($status ?? '')) ?>;
         const savedStateKey = 'rmt-edit-saved-' + requestId;
 
-        const currentValues = function () {
-            const values = new Map();
-            Array.from(requestForm.elements).forEach(function (element) {
-                if (
-                    !element.name
-                    || element.disabled
-                    || element.type === 'button'
-                    || element.type === 'submit'
-                    || element.type === 'file'
-                ) {
-                    return;
-                }
-                if ((element.type === 'checkbox' || element.type === 'radio') && !element.checked) {
-                    return;
-                }
-                if (!values.has(element.name)) {
-                    values.set(element.name, []);
-                }
-                values.get(element.name).push(element.value);
-            });
-            return JSON.stringify(Array.from(values.entries()));
-        };
-        let initialValues = currentValues();
         if (['success', 'logsuccess'].includes(status)) {
             sessionStorage.setItem(savedStateKey, String(Date.now()));
         } else if (status !== '') {
@@ -60,8 +40,77 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const hasUnsavedChanges = function () {
-            return currentValues() !== initialValues;
+            return isDirty;
         };
+
+        const fieldState = function (field) {
+            return (field.type === 'checkbox' || field.type === 'radio')
+                ? String(field.checked)
+                : field.value;
+        };
+
+        Array.from(requestForm.elements).forEach(function (field) {
+            if (
+                (field instanceof HTMLInputElement
+                    || field instanceof HTMLSelectElement
+                    || field instanceof HTMLTextAreaElement)
+                && field.name
+                && !field.disabled
+                && !field.readOnly
+                && field.type !== 'file'
+                && field.type !== 'button'
+                && field.type !== 'submit'
+            ) {
+                initialFieldValues.set(field.name, fieldState(field));
+            }
+        });
+
+        const trackFieldChange = function (event) {
+            const field = event.target;
+            if (
+                field instanceof HTMLInputElement
+                || field instanceof HTMLSelectElement
+                || field instanceof HTMLTextAreaElement
+            ) {
+                if (
+                    field.name
+                    && !field.disabled
+                    && !field.readOnly
+                    && field.type !== 'file'
+                    && field.type !== 'button'
+                    && field.type !== 'submit'
+                ) {
+                    touchedFieldNames.add(field.name);
+                    if (field.name === 'catalogueid') {
+                        touchedFieldNames.add('serviceid');
+                        touchedFieldNames.add('subserviceid');
+                    } else if (field.name === 'serviceid') {
+                        touchedFieldNames.add('subserviceid');
+                    }
+                    isDirty = Array.from(touchedFieldNames).some(function (fieldName) {
+                        const currentField = requestForm.elements.namedItem(fieldName);
+                        const currentValue = currentField ? fieldState(currentField) : '';
+                        return currentValue !== (initialFieldValues.get(fieldName) ?? '');
+                    });
+                }
+            }
+        };
+        if (window.jQuery) {
+            window.jQuery(requestForm).on('input change', trackFieldChange);
+        } else {
+            requestForm.addEventListener('input', trackFieldChange);
+            requestForm.addEventListener('change', trackFieldChange);
+        }
+        document.addEventListener('rmt:request-hierarchy-updated', function () {
+            if (touchedFieldNames.size === 0) {
+                return;
+            }
+            isDirty = Array.from(touchedFieldNames).some(function (fieldName) {
+                const currentField = requestForm.elements.namedItem(fieldName);
+                const currentValue = currentField ? fieldState(currentField) : '';
+                return currentValue !== (initialFieldValues.get(fieldName) ?? '');
+            });
+        });
 
         requestForm.addEventListener('submit', function (event) {
             const submitterValue = event.submitter ? event.submitter.value : '';
@@ -111,7 +160,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const savedAt = Number(sessionStorage.getItem(savedStateKey) || 0);
             if (savedAt > 0 && Date.now() - savedAt < 300000) {
-                initialValues = currentValues();
+                touchedFieldNames.forEach(function (fieldName) {
+                    const field = requestForm.elements.namedItem(fieldName);
+                    initialFieldValues.set(fieldName, field ? fieldState(field) : '');
+                });
+                isDirty = false;
                 sessionStorage.removeItem(savedStateKey);
             }
 
