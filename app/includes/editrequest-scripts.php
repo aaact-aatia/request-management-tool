@@ -162,9 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (savedAt > 0 && Date.now() - savedAt < 300000) {
                 touchedFieldNames.forEach(function (fieldName) {
                     const field = requestForm.elements.namedItem(fieldName);
-                    if (field) {
-                        initialFieldValues.set(fieldName, fieldState(field));
-                    }
+                    initialFieldValues.set(fieldName, field ? fieldState(field) : '');
                 });
                 isDirty = false;
                 sessionStorage.removeItem(savedStateKey);
