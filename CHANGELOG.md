@@ -487,6 +487,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([263ec83](https://github.com/aaact-aatia/request-management-tool/commit/263ec832abaf82fcfb7ca37e19ae605a341a1c17))
 
+- Regenerate CHANGELOG.md [skip ci] ([e8ed78e](https://github.com/aaact-aatia/request-management-tool/commit/e8ed78ea0151e61b261867bd0bcf7b65a20d3e42))
+
 
 ### Fixed
 
@@ -819,6 +821,12 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Retain filters when sorting requests ([1949735](https://github.com/aaact-aatia/request-management-tool/commit/1949735005d16d6ce0c5698740765b9546ddcfcd))
 
 - Submit live request filters when sorting ([2e7557f](https://github.com/aaact-aatia/request-management-tool/commit/2e7557f4ae3f3eb5a6541aac58faa6bf13e52a38))
+
+- Configure PHP upload limits from environment ([fc2ad4f](https://github.com/aaact-aatia/request-management-tool/commit/fc2ad4f7e7c861e3d17e9f1527fce8172e2b601d))
+
+- Normalize upload limit values ([3d08685](https://github.com/aaact-aatia/request-management-tool/commit/3d08685d8690d4c4c204bc6681362777d9fab459))
+
+- Skip leave warning for attachment uploads ([0a37c32](https://github.com/aaact-aatia/request-management-tool/commit/0a37c32e2519f485af5f9eaea66d96198137b342))
 
 
 ### Other
