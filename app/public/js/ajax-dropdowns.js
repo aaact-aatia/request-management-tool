@@ -8,6 +8,7 @@ function ajax1(val1, context) {
 		success: function(result) {
 			$(".divservice").html(result);
 			$(".divservice").toggle($.trim(result) !== "");
+			document.dispatchEvent(new CustomEvent("rmt:request-hierarchy-updated"));
 		}
 	});
 	$(".divsubservice").empty().hide();
@@ -19,6 +20,7 @@ function ajax2(val1, context) {
 		success: function(result) {
 			$(".divsubservice").html(result);
 			$(".divsubservice").toggle($.trim(result) !== "");
+			document.dispatchEvent(new CustomEvent("rmt:request-hierarchy-updated"));
 		}
 	});
 }
