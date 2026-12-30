@@ -497,6 +497,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([37bf0b9](https://github.com/aaact-aatia/request-management-tool/commit/37bf0b9935e38c27208e2b397d21cef27c870057))
 
+- Regenerate CHANGELOG.md [skip ci] ([3572101](https://github.com/aaact-aatia/request-management-tool/commit/3572101d1896656db98b9a1ed9602b44089dc446))
+
 
 ### Fixed
 
@@ -855,6 +857,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Track dependent request hierarchy changes ([c6c54a3](https://github.com/aaact-aatia/request-management-tool/commit/c6c54a30628645b23c0eb266457fa47f677768d3))
 
 - Rebase removed hierarchy fields ([2d06acb](https://github.com/aaact-aatia/request-management-tool/commit/2d06acbd368629c54af023ef650c1a75271503a6))
+
+- Disable edit request page caching ([0771a59](https://github.com/aaact-aatia/request-management-tool/commit/0771a59cfb0007ab19df3f69993b7fa8a2e3a677))
 
 
 ### Other
