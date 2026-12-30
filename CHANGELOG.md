@@ -493,6 +493,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([8172001](https://github.com/aaact-aatia/request-management-tool/commit/8172001285f01a24bd3d2bf419d4075a9370a3df))
 
+- Regenerate CHANGELOG.md [skip ci] ([5008cbb](https://github.com/aaact-aatia/request-management-tool/commit/5008cbbfb1abd336582023416a79f4431eb44c06))
+
 
 ### Fixed
 
@@ -835,6 +837,14 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Prevent stale attachment upload errors ([f46a536](https://github.com/aaact-aatia/request-management-tool/commit/f46a5361a36bfa12eeaac75bc559ed6bf9ba9230))
 
 - Scope edit request flash messages ([9bb2a8d](https://github.com/aaact-aatia/request-management-tool/commit/9bb2a8d426b8b55f46a698ad1de0414a37c735dd))
+
+- Reset edit form state after uploads ([836ab63](https://github.com/aaact-aatia/request-management-tool/commit/836ab6367bf8513f860e61177be572db9252de28))
+
+- Reconcile edit form baseline after save ([b0d9478](https://github.com/aaact-aatia/request-management-tool/commit/b0d9478a066507740591f91954d2ae7942752c06))
+
+- Limit saved form baseline marker ([7f6a730](https://github.com/aaact-aatia/request-management-tool/commit/7f6a730288a07782b0ae97ac75c416b29fc2104c))
+
+- Reconcile communication log save state ([b254192](https://github.com/aaact-aatia/request-management-tool/commit/b2541924093455561344434f3eaac5b53a495c0d))
 
 
 ### Other
