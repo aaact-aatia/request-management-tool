@@ -27,7 +27,7 @@ cleanup() {
         db_query "DELETE FROM tblservices WHERE id IN (${conditional_leaf_service_id:-0}, ${conditional_branch_service_id:-0});" >/dev/null || true
     fi
     if [[ -n "$created_id" ]]; then
-        db_query "DELETE FROM RequestFieldHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbladminlog WHERE triageid = ${created_id}; DELETE FROM tblcommlog WHERE triageid = ${created_id}; DELETE FROM tblfiles WHERE requestid = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbltriage WHERE id = ${created_id};" >/dev/null || true
+        db_query "DELETE FROM StatusHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM RequestFieldHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbladminlog WHERE triageid = ${created_id}; DELETE FROM tblcommlog WHERE triageid = ${created_id}; DELETE FROM tblfiles WHERE requestid = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbltriage WHERE id = ${created_id};" >/dev/null || true
     fi
     if [[ -n "$review_created_id" ]]; then
         db_query "DELETE FROM RequestFieldHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${review_created_id}); DELETE FROM tbladminlog WHERE triageid = ${review_created_id}; DELETE FROM tblcommlog WHERE triageid = ${review_created_id}; DELETE FROM tblfiles WHERE requestid = (SELECT requestid FROM tbltriage WHERE id = ${review_created_id}); DELETE FROM tbltriage WHERE id = ${review_created_id};" >/dev/null || true
@@ -679,7 +679,28 @@ request -o /dev/null -X POST \
     -H "Cookie: PHPSESSID=${edit_session_id}" \
     --data 'form_action=add_log' \
     --data-urlencode 'adminnotes=Request log integration test staff note' \
+    --data-urlencode 'request_subject=Corrected accessibility testing tool' \
+    --data-urlencode 'departmentagency=Secrétariat du Conseil du Trésor du Canada (SCT)' \
+    --data-urlencode 'clientfname=Prepared' \
+    --data-urlencode "clientlname=O'Reilly" \
+    --data-urlencode "clientemail=${test_email}" \
+    --data-urlencode 'clientphone=' \
+    --data-urlencode 'datereceived='"$(date +%Y-%m-%d)" \
+    --data-urlencode 'slatimer='"$(date +%Y-%m-%d)" \
+    --data 'statusid=1' \
+    --data-urlencode "catalogueid=${terminal_catalogue_id}" \
+    --data 'serviceid=0' \
+    --data 'subserviceid=0' \
+    --data 'workerid=11' \
+    --data 'requestlang=en' \
     "${base_url}/editrequest.php?lang=en&id=${created_id}"
+
+combined_save_values=$(db_query "SELECT CONCAT(workerid, '|', COALESCE(request_subject, '')) FROM tbltriage WHERE id = ${created_id}")
+if [[ "$combined_save_values" != '11|Corrected accessibility testing tool' ]]; then
+    printf 'FAIL: adding a communication did not persist the request changes\n' >&2
+    exit 1
+fi
+printf 'PASS: adding a communication also persists request field changes\n'
 
 request \
     -H "Cookie: PHPSESSID=${edit_session_id}" \

@@ -58,10 +58,12 @@ $translations = [
 		'upload_success_message' => 'Your file upload was successful.',
 		'upload_button' => 'Upload',
 		'log_success_heading' => 'Communication log added',
-		'log_success_message' => 'Your communication log entry was added successfully.',
+		'log_success_message' => 'Your communication log entry and request changes were saved successfully.',
 		'log_failed_heading' => 'Communication log not added',
 		'log_failed_message' => 'Please add a communication log message before submitting.',
-		'add_log_button' => 'Add communication log',
+		'log_required_message' => 'Enter a communication log message before adding it.',
+		'add_log_button' => 'Add communication log and update request',
+		'unsaved_changes_warning' => 'You have unsaved request changes. Leave this page and discard them?',
 		'request_id' => 'Request ID #',
 		'request_title' => 'Request title',
 		'request_subject' => 'Request subject',
@@ -157,10 +159,12 @@ $translations = [
 		'upload_success_message' => 'Le televersement du fichier a reussi.',
 		'upload_button' => 'Televerser',
 		'log_success_heading' => 'Journal de communications ajoute',
-		'log_success_message' => 'Votre entree de journal de communications a ete ajoutee avec succes.',
+		'log_success_message' => 'Votre entree de journal des communications et les modifications a la demande ont ete enregistrees.',
 		'log_failed_heading' => 'Journal de communications non ajoute',
 		'log_failed_message' => 'Veuillez ajouter un message au journal de communications avant de soumettre.',
-		'add_log_button' => 'Ajouter le journal de communications',
+		'log_required_message' => 'Saisissez un message dans le journal des communications avant de l ajouter.',
+		'add_log_button' => 'Ajouter au journal et mettre a jour la demande',
+		'unsaved_changes_warning' => 'Vous avez des modifications non enregistrées. Voulez-vous quitter cette page et les supprimer?',
 		'request_id' => '# de la demande',
 		'request_title' => 'Titre de la demande',
 		'request_subject' => 'Objet de la demande',
@@ -465,17 +469,30 @@ include 'includes/template/head.php';
 								$contactid = 1;
 							}
 
+							$currentWorkerId = (int) ($row['workerid'] ?? 0);
+							$currentWorkerIncluded = false;
 							$result2 = mysqli_query($link, "SELECT * FROM tblusers WHERE status='1' AND atype <= 5 ORDER BY firstname ASC, lastname ASC");
 							while ($row2 = mysqli_fetch_array($result2)) {
 								$tarray = array_filter(explode(",", $row2['team']));
 								if ($contactid && !in_array($contactid, $tarray)) {
 									continue;
 								}
+								$isCurrentWorker = $currentWorkerId === (int) $row2['id'];
+								$currentWorkerIncluded = $currentWorkerIncluded || $isCurrentWorker;
 							?>
-								<option value="<?php echo $row2['id']; ?>" <?php if ($row['workerid'] == $row2['id']) { ?>selected<?php } ?>>
-									<?php echo $row2['firstname']; ?> <?php echo $row2['lastname']; ?>
+								<option value="<?php echo (int) $row2['id']; ?>" <?php echo $isCurrentWorker ? 'selected' : ''; ?>>
+									<?php echo htmlspecialchars($row2['firstname'] . ' ' . $row2['lastname'], ENT_QUOTES, 'UTF-8'); ?>
 								</option>
 							<?php } ?>
+							<?php if ($currentWorkerId > 0 && !$currentWorkerIncluded):
+								$currentWorkerResult = mysqli_query($link, "SELECT firstname, lastname FROM tblusers WHERE id = '$currentWorkerId' LIMIT 1");
+								$currentWorker = $currentWorkerResult ? mysqli_fetch_assoc($currentWorkerResult) : null;
+								if ($currentWorker):
+							?>
+								<option value="<?php echo $currentWorkerId; ?>" selected>
+									<?php echo htmlspecialchars(trim((string) $currentWorker['firstname'] . ' ' . (string) $currentWorker['lastname']), ENT_QUOTES, 'UTF-8'); ?>
+								</option>
+							<?php endif; endif; ?>
 						</select>
 						<?php if (!$canEditWorkerid): ?>
 							<input type="hidden" name="workerid" value="<?php echo (int)($row['workerid'] ?? 0); ?>" />
@@ -705,7 +722,18 @@ include 'includes/template/head.php';
 				<!-- Row: Date Required | Date Resolved -->
 				<div class="row">
 					<div class="col-md-6">
-						<?php echo renderDateInput('daterequired', $dateRequiredLabel, $row['daterequired'], false, $dateRange['min'], $dateRange['max'], $readonly); ?>
+						<?php
+						$dateRequiredMin = $dateRange['min'];
+						$dateRequiredMax = $dateRange['max'];
+						$storedDateRequired = substr((string) ($row['daterequired'] ?? ''), 0, 10);
+						if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedDateRequired) && $storedDateRequired < $dateRequiredMin) {
+							$dateRequiredMin = $storedDateRequired;
+						}
+						if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedDateRequired) && $storedDateRequired > $dateRequiredMax) {
+							$dateRequiredMax = $storedDateRequired;
+						}
+						echo renderDateInput('daterequired', $dateRequiredLabel, $row['daterequired'], false, $dateRequiredMin, $dateRequiredMax, $readonly);
+						?>
 					</div>
 					<?php if (rmt_is_terminal_status_id($link, $row['statusid'])): ?>
 						<div class="col-md-6">
@@ -720,12 +748,21 @@ include 'includes/template/head.php';
 						$eslatimer = $row['slatimer'];
 						$slatimerValue = (empty($eslatimer) || is_null($eslatimer)) ? $row['datereceived'] : $eslatimer;
 						if ($canEditSlaTimer) {
+							$slatimerMin = date('Y-m-d', strtotime('-1 years'));
+							$slatimerMax = date('Y-m-d', strtotime('+1 years'));
+							$storedSlaTimer = substr((string) $slatimerValue, 0, 10);
+							if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedSlaTimer) && $storedSlaTimer < $slatimerMin) {
+								$slatimerMin = $storedSlaTimer;
+							}
+							if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $storedSlaTimer) && $storedSlaTimer > $slatimerMax) {
+								$slatimerMax = $storedSlaTimer;
+							}
 						?>
 							<div class="form-group">
 								<label for="slatimer"><span class="field-name"><?php echo $t['reset_sla_timer']; ?>:</span></label>
 								<input type="date" class="form-control" id="slatimer" name="slatimer"
-									min="<?php echo date('Y-m-d', strtotime('-1 years')); ?>"
-									max="<?php echo date('Y-m-d', strtotime('+1 years')); ?>"
+									min="<?php echo htmlspecialchars($slatimerMin, ENT_QUOTES, 'UTF-8'); ?>"
+									max="<?php echo htmlspecialchars($slatimerMax, ENT_QUOTES, 'UTF-8'); ?>"
 									value="<?php echo htmlspecialchars($slatimerValue, ENT_QUOTES, 'UTF-8'); ?>" required />
 							</div>
 						<?php } else { ?>

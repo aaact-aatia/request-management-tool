@@ -3,6 +3,7 @@
 <script>
 // Sprint date validation (editrequest-specific)
 document.addEventListener('DOMContentLoaded', function () {
+    const requestForm = document.querySelector('form[action*="editrequest.php"]');
     const focusTarget = '<?php echo htmlspecialchars((string) ($focusTarget ?? ''), ENT_QUOTES, 'UTF-8'); ?>';
     const focusMap = {
         update: 'update-status-message',
@@ -16,6 +17,73 @@ document.addEventListener('DOMContentLoaded', function () {
         if (target) {
             target.focus();
         }
+    }
+
+    if (requestForm) {
+        let allowNavigation = false;
+
+        const currentValues = function () {
+            const values = new Map();
+            Array.from(requestForm.elements).forEach(function (element) {
+                if (!element.name || element.disabled || element.type === 'button' || element.type === 'submit') {
+                    return;
+                }
+                if ((element.type === 'checkbox' || element.type === 'radio') && !element.checked) {
+                    return;
+                }
+                if (!values.has(element.name)) {
+                    values.set(element.name, []);
+                }
+                values.get(element.name).push(element.value);
+            });
+            return JSON.stringify(Array.from(values.entries()));
+        };
+        const initialValues = currentValues();
+
+        const hasUnsavedChanges = function () {
+            return currentValues() !== initialValues;
+        };
+
+        requestForm.addEventListener('submit', function (event) {
+            const submitterValue = event.submitter ? event.submitter.value : '';
+            if (submitterValue === 'add_log') {
+                const communicationInput = document.getElementById('adminnotes');
+                if (communicationInput && communicationInput.value.trim() === '') {
+                    communicationInput.setCustomValidity('<?php echo addslashes(htmlspecialchars($t['log_required_message'], ENT_QUOTES, 'UTF-8')); ?>');
+                    communicationInput.reportValidity();
+                    event.preventDefault();
+                    return;
+                }
+            }
+
+            allowNavigation = submitterValue === 'update_request' || submitterValue === 'add_log';
+        });
+
+        const communicationInput = document.getElementById('adminnotes');
+        const nonLogSubmitButtons = requestForm.querySelectorAll('button[type="submit"], input[type="submit"]');
+        if (communicationInput) {
+            nonLogSubmitButtons.forEach(function (button) {
+                if (button.value !== 'add_log') {
+                    button.addEventListener('click', function () {
+                        communicationInput.setCustomValidity('');
+                    });
+                }
+            });
+        }
+        if (communicationInput) {
+            communicationInput.addEventListener('input', function () {
+                this.setCustomValidity('');
+            });
+        }
+
+        window.addEventListener('beforeunload', function (event) {
+            if (allowNavigation || !hasUnsavedChanges()) {
+                return;
+            }
+
+            event.preventDefault();
+            event.returnValue = '<?php echo addslashes(htmlspecialchars($t['unsaved_changes_warning'], ENT_QUOTES, 'UTF-8')); ?>';
+        });
     }
 
     const startDateInput = document.getElementById('firstsprintstartdate');
