@@ -499,6 +499,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([3572101](https://github.com/aaact-aatia/request-management-tool/commit/3572101d1896656db98b9a1ed9602b44089dc446))
 
+- Regenerate CHANGELOG.md [skip ci] ([7bca1ca](https://github.com/aaact-aatia/request-management-tool/commit/7bca1ca31d1c65b49fbea39ea3bb8669ecbe5526))
+
 
 ### Fixed
 
@@ -859,6 +861,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Rebase removed hierarchy fields ([2d06acb](https://github.com/aaact-aatia/request-management-tool/commit/2d06acbd368629c54af023ef650c1a75271503a6))
 
 - Disable edit request page caching ([0771a59](https://github.com/aaact-aatia/request-management-tool/commit/0771a59cfb0007ab19df3f69993b7fa8a2e3a677))
+
+- Report empty file uploads accurately ([4c34348](https://github.com/aaact-aatia/request-management-tool/commit/4c34348c69cae43c13efc2a98c53bde8601e61d3))
 
 
 ### Other
