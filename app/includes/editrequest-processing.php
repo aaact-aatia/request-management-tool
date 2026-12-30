@@ -286,7 +286,11 @@ if ($requestSaveTransactionStarted) {
 }
 $rollbackRequestSave = function () use ($link, $requestSaveTransactionStarted, &$requestSaveCommitted, &$storageManager, &$uploadedBlobCodes): void {
     if ($requestSaveTransactionStarted && !$requestSaveCommitted) {
-        mysqli_rollback($link);
+        try {
+            mysqli_rollback($link);
+        } catch (mysqli_sql_exception $rollbackException) {
+            error_log('Request save rollback failed: ' . $rollbackException->getMessage());
+        }
     }
     if (!$requestSaveCommitted && $storageManager instanceof AzureBlobStorageManager) {
         foreach ($uploadedBlobCodes as $uploadedBlobCode) {
@@ -1246,7 +1250,11 @@ header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&statu
 exit();
 } catch (mysqli_sql_exception $exception) {
     if (!empty($requestSaveTransactionStarted) && empty($requestSaveCommitted)) {
-        mysqli_rollback($link);
+        try {
+            mysqli_rollback($link);
+        } catch (mysqli_sql_exception $rollbackException) {
+            error_log('Request save rollback failed: ' . $rollbackException->getMessage());
+        }
     }
     if (empty($requestSaveCommitted) && !empty($storageManager) && $storageManager instanceof AzureBlobStorageManager) {
         foreach (($uploadedBlobCodes ?? []) as $uploadedBlobCode) {

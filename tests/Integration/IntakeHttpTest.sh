@@ -27,7 +27,7 @@ cleanup() {
         db_query "DELETE FROM tblservices WHERE id IN (${conditional_leaf_service_id:-0}, ${conditional_branch_service_id:-0});" >/dev/null || true
     fi
     if [[ -n "$created_id" ]]; then
-        db_query "DELETE FROM RequestFieldHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbladminlog WHERE triageid = ${created_id}; DELETE FROM tblcommlog WHERE triageid = ${created_id}; DELETE FROM tblfiles WHERE requestid = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbltriage WHERE id = ${created_id};" >/dev/null || true
+        db_query "DELETE FROM StatusHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM RequestFieldHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbladminlog WHERE triageid = ${created_id}; DELETE FROM tblcommlog WHERE triageid = ${created_id}; DELETE FROM tblfiles WHERE requestid = (SELECT requestid FROM tbltriage WHERE id = ${created_id}); DELETE FROM tbltriage WHERE id = ${created_id};" >/dev/null || true
     fi
     if [[ -n "$review_created_id" ]]; then
         db_query "DELETE FROM RequestFieldHistory WHERE requestID = (SELECT requestid FROM tbltriage WHERE id = ${review_created_id}); DELETE FROM tbladminlog WHERE triageid = ${review_created_id}; DELETE FROM tblcommlog WHERE triageid = ${review_created_id}; DELETE FROM tblfiles WHERE requestid = (SELECT requestid FROM tbltriage WHERE id = ${review_created_id}); DELETE FROM tbltriage WHERE id = ${review_created_id};" >/dev/null || true
