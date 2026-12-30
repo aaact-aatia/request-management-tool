@@ -275,7 +275,11 @@ $focusTarget = getGetValue('focus');
 
 $statusFallback = $_SESSION['edit_section_status'] ?? null;
 unset($_SESSION['edit_section_status']);
-if (empty($status) && is_array($statusFallback)) {
+if (
+	empty($status)
+	&& is_array($statusFallback)
+	&& (int) ($statusFallback['request_id'] ?? 0) === (int) $requestuid
+) {
 	$status = (string)($statusFallback['status'] ?? '');
 	if (empty($focusTarget)) {
 		$focusTarget = (string)($statusFallback['focus'] ?? '');
