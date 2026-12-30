@@ -479,6 +479,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([33c8a2f](https://github.com/aaact-aatia/request-management-tool/commit/33c8a2f6c1f10d50518076930deebec599d7a5ca))
 
+- Regenerate CHANGELOG.md [skip ci] ([6bc7957](https://github.com/aaact-aatia/request-management-tool/commit/6bc795734baf11b1d36a4065a7ee8579887a455b))
+
 
 ### Fixed
 
@@ -784,6 +786,22 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Improve advanced search department field ([305e61e](https://github.com/aaact-aatia/request-management-tool/commit/305e61ed42cdd56447af81f819db18123bac95df))
 
+- Preserve request changes when adding communications ([5888fde](https://github.com/aaact-aatia/request-management-tool/commit/5888fde6a218a34fba0e6b53993656a582b123be))
+
+- Address request save review feedback ([f9cea28](https://github.com/aaact-aatia/request-management-tool/commit/f9cea28aa3e2b6c362f753e161b9fcb087c2f0ca))
+
+- Harden combined request saves ([0ba4a6d](https://github.com/aaact-aatia/request-management-tool/commit/0ba4a6d721bcf59f573ca7022ce99683247a5701))
+
+- Address request save review feedback ([4a434c6](https://github.com/aaact-aatia/request-management-tool/commit/4a434c636bb227bc228a74d70c695f56cccbb897))
+
+- Harden transactional request saves ([7ee7800](https://github.com/aaact-aatia/request-management-tool/commit/7ee7800edd400c5de93db8978d25a8474d9089da))
+
+- Isolate committed request notifications ([3f338b5](https://github.com/aaact-aatia/request-management-tool/commit/3f338b5b160d34b00974adac944fb5db5f6a01ef))
+
+- Preserve omitted request assignees ([c02288a](https://github.com/aaact-aatia/request-management-tool/commit/c02288a6daedc97eb956c6be72eecd05ad1436ca))
+
+- Make save failure cleanup resilient ([b9f2a67](https://github.com/aaact-aatia/request-management-tool/commit/b9f2a674292f93383888eceb345263e579a2abc8))
+
 
 ### Other
 
@@ -868,5 +886,7 @@ changes made to 1f25d2de91afa814dd49160085b2f76a39fa88a5. ([9bfaf79](https://git
 - Cover unrecognized intake departments ([46dc2b3](https://github.com/aaact-aatia/request-management-tool/commit/46dc2b3b44c7cd2eef1cff09962b0b4130a0d05d))
 
 - Assert intake review warning association ([418b026](https://github.com/aaact-aatia/request-management-tool/commit/418b026d206428bec4aa909e402c28f0e6da790d))
+
+- Preserve unauthorized assignee scenario ([23ddc82](https://github.com/aaact-aatia/request-management-tool/commit/23ddc828d19c9c10ed21331946929bf8d5007e1a))
 
 
