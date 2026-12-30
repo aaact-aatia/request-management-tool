@@ -489,6 +489,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([e8ed78e](https://github.com/aaact-aatia/request-management-tool/commit/e8ed78ea0151e61b261867bd0bcf7b65a20d3e42))
 
+- Regenerate CHANGELOG.md [skip ci] ([d4d86ea](https://github.com/aaact-aatia/request-management-tool/commit/d4d86ea154558d33bbbad096d14089f04f4eabb3))
+
 
 ### Fixed
 
@@ -827,6 +829,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Normalize upload limit values ([3d08685](https://github.com/aaact-aatia/request-management-tool/commit/3d08685d8690d4c4c204bc6681362777d9fab459))
 
 - Skip leave warning for attachment uploads ([0a37c32](https://github.com/aaact-aatia/request-management-tool/commit/0a37c32e2519f485af5f9eaea66d96198137b342))
+
+- Prevent stale attachment upload errors ([f46a536](https://github.com/aaact-aatia/request-management-tool/commit/f46a5361a36bfa12eeaac75bc559ed6bf9ba9230))
 
 
 ### Other
