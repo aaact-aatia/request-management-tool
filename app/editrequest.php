@@ -306,8 +306,14 @@ include 'includes/template/head.php';
 <main role="main" property="mainContentOfPage" class="container">
 	<h1 property="name" id="wb-cont"><?php echo $t['page_title']; ?> - a11y-<?php echo $requestid; ?></h1>
 	<?php
-	$uploadErrorMessage = isset($_SESSION['upload_error_message']) ? (string) $_SESSION['upload_error_message'] : '';
+	$uploadErrorFlash = $_SESSION['upload_error_message'] ?? null;
 	unset($_SESSION['upload_error_message']);
+	$uploadErrorMessage = '';
+	if (is_array($uploadErrorFlash) && (int) ($uploadErrorFlash['request_id'] ?? 0) === (int) $requestuid) {
+		$uploadErrorMessage = (string) ($uploadErrorFlash['message'] ?? '');
+	} elseif (is_string($uploadErrorFlash) && $status === 'uploadfailed') {
+		$uploadErrorMessage = $uploadErrorFlash;
+	}
 
 	$requestUpdateFeedback = $_SESSION['request_update_feedback'] ?? null;
 	unset($_SESSION['request_update_feedback']);
