@@ -1211,6 +1211,14 @@ function rmt_notification_escape(string $value): string {
     return trim((string) $value);
 }
 
+function rmt_safe_download_filename(string $fileName, string $fallback = 'download.bin'): string
+{
+    $baseName = basename(str_replace('\\', '/', $fileName));
+    $safeName = preg_replace('/[^A-Za-z0-9_.-]/', '_', $baseName) ?? '';
+
+    return $safeName !== '' && !in_array($safeName, ['.', '..'], true) ? $safeName : $fallback;
+}
+
 function rmt_notification_context_name(array $context, string $recipientType = 'general'): string {
     $clientName = trim((string) (($context['client_fname'] ?? '') . ' ' . ($context['client_lname'] ?? '')));
 

@@ -55,7 +55,7 @@ if (!rmt_can_access_request($link, $file)) {
 
 $originalFileName = (string) ($file['name'] ?? 'download.bin');
 $fileExtension = strtolower((string) ($file['type'] ?? ''));
-$sanitizedFileName = sanitizeFileName($originalFileName);
+$sanitizedFileName = rmt_safe_download_filename($originalFileName);
 
 $blobStorage = new AzureBlobStorageManager();
 $content = $blobStorage->readFile($fileCode);
@@ -83,15 +83,6 @@ if (ob_get_level() > 0) {
 
 echo $content;
 exit;
-
-// Function to sanitize the file name
-function sanitizeFileName($fileName) {
-    // Replace spaces, apostrophes, and dashes with underscores
-    $sanitizedName = preg_replace('/[\'\s-]/', '_', $fileName);
-    // Remove any other special characters
-    $sanitizedName = preg_replace('/[^A-Za-z0-9_.]/', '', $sanitizedName);
-    return $sanitizedName;
-}
 
 function detectMimeTypeFromExtension(string $extension): string {
     $mimeMap = [

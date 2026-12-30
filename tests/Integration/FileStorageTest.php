@@ -39,6 +39,9 @@ check($storage->uploadFile($sourcePath, 'test-file.txt'), 'local upload succeeds
 check($storage->readFile('test-file.txt') === 'local storage test', 'local file round-trip succeeds');
 check($storage->uploadFile($sourcePath, '../outside.txt') === false, 'unsafe storage key is rejected');
 check(!file_exists(dirname($storageDirectory) . '/outside.txt'), 'unsafe key cannot escape storage directory');
+check(rmt_safe_download_filename('file-name.pdf') === 'file-name.pdf', 'download filename preserves hyphens');
+check(rmt_safe_download_filename('../file name.pdf') === 'file_name.pdf', 'download filename removes paths and neutralizes spaces');
+check(rmt_safe_download_filename("\"file\"\r\nbad.pdf") === '_file___bad.pdf', 'download filename cannot inject response headers');
 
 $storage->deleteBlob('test-file.txt');
 check($storage->readFile('test-file.txt') === null, 'local delete removes stored file');
