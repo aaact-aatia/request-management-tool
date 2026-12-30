@@ -145,7 +145,7 @@ if ($isAdminUser && class_exists(MarkdownConverter::class)) {
 }
 
 $addTableClasses = static function (string $html): string {
-	return (string) preg_replace_callback('/<table(\s[^>]*)?>/i', static function (array $matches): string {
+	$html = (string) preg_replace_callback('/<table(\s[^>]*)?>/i', static function (array $matches): string {
 		$attrs = $matches[1] ?? '';
 		if ($attrs === '') {
 			return '<table class="table table-bordered">';
@@ -161,6 +161,8 @@ $addTableClasses = static function (string $html): string {
 
 		return '<table' . $attrs . ' class="table table-bordered">';
 	}, $html);
+
+	return (string) preg_replace('/<th(?![^>]*\bscope\s*=)(\s[^>]*)?>/i', '<th scope="col"$1>', $html);
 };
 
 // Page-specific language strings

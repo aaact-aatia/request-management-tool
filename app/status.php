@@ -149,9 +149,9 @@ include 'includes/template/head.php';
 			<table class="wb-tables wb-tables-filter table table-striped table-hover" data-wb-tables='{ "ordering" : true }'>
 				<thead>
 					<tr>
-						<th><?= htmlspecialchars($langFile['status_name_column']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['status_name_column']) ?></th>
 								<?php if (rmt_has_admin_access()) { ?>
-						<th><?= htmlspecialchars($langFile['actions_column']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['actions_column']) ?></th>
 						<?php } ?>
 					</tr>
 				</thead>
@@ -160,7 +160,7 @@ include 'includes/template/head.php';
 						while($row = mysqli_fetch_array($result)){
 					?>
 					<tr>
-						<td><?php echo htmlspecialchars($row[$nameColumn]);?></td>		
+						<th scope="row"><?php echo htmlspecialchars($row[$nameColumn]);?></th>
 					<?php if (rmt_has_admin_access()) { ?>
 						<td>
 							<a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/edit-status.php?id=<?php echo $row['id'];?>"><?= htmlspecialchars($langFile['edit_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($langFile['status_status_label']) ?></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/delete-status.php?id=<?php echo $row['id'];?>"><?= htmlspecialchars($langFile['delete_button']) ?><span class="wb-inv"> <?php echo htmlspecialchars($row[$nameColumn]) ?></span> <?= htmlspecialchars($langFile['status_status_label']) ?></a>

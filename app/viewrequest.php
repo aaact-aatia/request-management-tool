@@ -1039,12 +1039,12 @@ require_once __DIR__ . '/includes/csrf.php';
                 id="fileTable">
                 <thead>
                     <tr>
-                        <th><?= $t['checkbox'] ?></th>
-                        <th><?= $t['file_name'] ?></th>
-                        <th><?= $t['file_type'] ?></th>
-                        <th><?= $t['file_size'] ?></th>
-                        <th><?= $t['date_submitted'] ?></th>
-                        <th><?= $t['action'] ?></th>
+                        <th scope="col"><?= $t['checkbox'] ?></th>
+                        <th scope="col"><?= $t['file_name'] ?></th>
+                        <th scope="col"><?= $t['file_type'] ?></th>
+                        <th scope="col"><?= $t['file_size'] ?></th>
+                        <th scope="col"><?= $t['date_submitted'] ?></th>
+                        <th scope="col"><?= $t['action'] ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1056,14 +1056,14 @@ require_once __DIR__ . '/includes/csrf.php';
 						$selectFileLabel = htmlspecialchars(sprintf($t['select_file'], (string) $file['name']), ENT_QUOTES, 'UTF-8');
                         echo "<tr>";
 						echo "<td><input type='checkbox' class='fileCheckbox' value='" . $fileName . "' aria-label='" . $selectFileLabel . "'></td>";
-                        echo "<td>";
+                        echo "<th scope='row'>";
                         if (in_array($fileExtension, $validImageExtensions)){ 
 							$previewLabel = htmlspecialchars(sprintf($t['preview_image'], (string) $file['name']), ENT_QUOTES, 'UTF-8');
 							echo "<button type='button' class='image-link btn btn-link' data-src='" . htmlspecialchars($blobStorage->getInlineFileUrl((string) $file['code']), ENT_QUOTES, 'UTF-8') . "' data-name='" . $fileName . "' aria-label='" . $previewLabel . "'>" . $fileName . "</button>";
                         } else {
 							echo "<a href='" . $downloadUrl . "'>" . $fileName . "</a>";
                         }
-                        echo "</td>";
+                        echo "</th>";
                         echo "<td>" . $file['type'] . "</td>";
                         echo "<td>" . $file['size'] .  " KB" ."</td>";
 						$fileDate = trim((string)($file['dateadded'] ?? $file['date'] ?? ''));
