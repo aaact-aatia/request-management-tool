@@ -485,6 +485,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([bb8b6ab](https://github.com/aaact-aatia/request-management-tool/commit/bb8b6ab58c0739819a7e75125d5ac2ffac9cd04d))
 
+- Regenerate CHANGELOG.md [skip ci] ([263ec83](https://github.com/aaact-aatia/request-management-tool/commit/263ec832abaf82fcfb7ca37e19ae605a341a1c17))
+
 
 ### Fixed
 
@@ -809,6 +811,14 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Show empty state for catalogue report chart ([b9d0781](https://github.com/aaact-aatia/request-management-tool/commit/b9d07812c9d8d5fdbd26993aa1bcb956f30336ec))
 
 - Add table header scopes ([aa75b5f](https://github.com/aaact-aatia/request-management-tool/commit/aa75b5f4eb4671b4d136e9c6f59e70b402baa28d))
+
+- Improve request filters ([7605017](https://github.com/aaact-aatia/request-management-tool/commit/760501748cc56d07f0b49196e9a6ea84823ba0b3))
+
+- Preserve request filter state ([141a3b7](https://github.com/aaact-aatia/request-management-tool/commit/141a3b77883dfba9d393c60ddd94d47d12c81317))
+
+- Retain filters when sorting requests ([1949735](https://github.com/aaact-aatia/request-management-tool/commit/1949735005d16d6ce0c5698740765b9546ddcfcd))
+
+- Submit live request filters when sorting ([2e7557f](https://github.com/aaact-aatia/request-management-tool/commit/2e7557f4ae3f3eb5a6541aac58faa6bf13e52a38))
 
 
 ### Other
