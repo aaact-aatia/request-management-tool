@@ -30,7 +30,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const currentValues = function () {
             const values = new Map();
             Array.from(requestForm.elements).forEach(function (element) {
-                if (!element.name || element.disabled || element.type === 'button' || element.type === 'submit') {
+                if (
+                    !element.name
+                    || element.disabled
+                    || element.type === 'button'
+                    || element.type === 'submit'
+                    || element.type === 'file'
+                ) {
                     return;
                 }
                 if ((element.type === 'checkbox' || element.type === 'radio') && !element.checked) {
@@ -88,6 +94,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
             event.preventDefault();
             event.returnValue = '<?php echo addslashes(htmlspecialchars($t['unsaved_changes_warning'], ENT_QUOTES, 'UTF-8')); ?>';
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) {
+                return;
+            }
+
+            document.querySelectorAll(
+                '#update-status-message, #upload-status-message, #log-status-message'
+            ).forEach(function (statusMessage) {
+                statusMessage.hidden = true;
+            });
+            allowNavigation = false;
         });
     }
 
