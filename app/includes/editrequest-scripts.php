@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return JSON.stringify(Array.from(values.entries()));
         };
         let initialValues = currentValues();
-        if (['success', 'uploadsuccess', 'logsuccess', 'resolvedemailsent'].includes(status)) {
+        if (status === 'success') {
             sessionStorage.setItem(savedStateKey, String(Date.now()));
         } else if (status !== '') {
             sessionStorage.removeItem(savedStateKey);
