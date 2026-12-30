@@ -6,6 +6,9 @@
  */
 
 ob_start();
+header('Cache-Control: no-store, no-cache, must-revalidate, private, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
 
 // Initialize
 require('BlobStorage.php');
