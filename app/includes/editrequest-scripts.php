@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
 
-            allowNavigation = submitterValue === 'update_request' || submitterValue === 'add_log';
+            allowNavigation = ['update_request', 'upload_files', 'add_log'].includes(submitterValue);
         });
 
         const communicationInput = document.getElementById('adminnotes');
