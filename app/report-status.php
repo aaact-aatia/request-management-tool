@@ -295,65 +295,56 @@ echo '</tbody></table>';
 ?>
 <script src="<?= htmlspecialchars(app_path('')) ?>/public/js/report-status.js"></script>
 			<?php
+			$chartRows = [];
+
 			// Display only if cSearch is false
-			if ($cSearch==false) {
+			if ($cSearch == false) {
+				$sql = "SELECT catalogueid, COUNT(*) AS total_count FROM tbltriage WHERE status = '1' AND (datereceived BETWEEN '$sdate' AND '$edate')" . $teamScopeClause . " GROUP BY catalogueid";
+				$result = mysqli_query($link, $sql);
+
+				if ($getRowCount($result) > 0) {
+					while ($row = mysqli_fetch_assoc($result)) {
+						$catalogueid = $row['catalogueid'];
+						$result2 = mysqli_query($link, "SELECT $nameColumn FROM tblcatalogue WHERE id = '$catalogueid'");
+						$row2 = mysqli_fetch_array($result2);
+						$cataloguename = $row2[0] ?? '';
+
+						if ($cataloguename === '') {
+							$snapshotColumn = ($lang === 'fr') ? 'cataloguenamefr' : 'cataloguenameen';
+							$snapshotResult = mysqli_query($link, "SELECT $snapshotColumn FROM tbltriage WHERE catalogueid = '$catalogueid' AND $snapshotColumn IS NOT NULL LIMIT 1");
+							$snapshotRow = mysqli_fetch_array($snapshotResult);
+							$cataloguename = $snapshotRow[0] ?? '';
+						}
+
+						$chartRows[] = [
+							'name' => $cataloguename,
+							'count' => $row['total_count'],
+						];
+					}
+				}
+			}
+
+			if ($cSearch == false && $chartRows !== []) {
 			?>
 			<table class="wb-charts wb-charts-pie table" data-flot='{"series": { "pie": { "radius": 1,"label": { "radius": 1,"show": true } } } }'>
 				<caption><?= htmlspecialchars($langFile['report_status_chart_caption']) ?></caption>
 				<tr>
 					<td></td>
-					<?php
-					// Now we need to display the amount of requests per service catalogue item
-					// Construct SQL
-					if ($cSearch) {
-						$sql = "SELECT catalogueid, COUNT(*) FROM tbltriage WHERE $strCat AND status = '1' AND (datereceived BETWEEN '$sdate' AND '$edate')" . $teamScopeClause;
-					} else {
-						$sql = "SELECT catalogueid, COUNT(*) FROM tbltriage WHERE status = '1' AND (datereceived BETWEEN '$sdate' AND '$edate')" . $teamScopeClause . " GROUP BY catalogueid";
-					}
-					$result = mysqli_query($link,$sql);
-					if($getRowCount($result) > 0){
-						while($row = mysqli_fetch_array($result)){
-							// Get catalogueid name
-							$catalogueid = $row['catalogueid'];
-							$result2 = mysqli_query($link, "SELECT $nameColumn FROM tblcatalogue WHERE id = '$catalogueid'");
-							$row2 = mysqli_fetch_array($result2);
-							$cataloguename = $row2[0] ?? '';
-							if ($cataloguename === '') {
-								$snapshotColumn = ($lang === 'fr') ? 'cataloguenamefr' : 'cataloguenameen';
-								$snapshotResult = mysqli_query($link, "SELECT $snapshotColumn FROM tbltriage WHERE catalogueid = '$catalogueid' AND $snapshotColumn IS NOT NULL LIMIT 1");
-								$snapshotRow = mysqli_fetch_array($snapshotResult);
-								$cataloguename = $snapshotRow[0] ?? '';
-							}
-					?>
-					<th><?php echo $cataloguename; ?></th>
-					<?php
-						}
-					}
-					?>
+					<?php foreach ($chartRows as $chartRow) { ?>
+					<th><?= htmlspecialchars($chartRow['name']) ?></th>
+					<?php } ?>
 				</tr>
 				<tr>
 					<th><?= htmlspecialchars($langFile['report_status_total_count']) ?></th>
-					<?php
-					// Now we need to display the amount of requests per service catalogue item
-					// Construct SQL
-					if ($cSearch) {
-						$sql = "SELECT catalogueid, COUNT(*) FROM tbltriage WHERE $strCat AND status = '1' AND (datereceived BETWEEN '$sdate' AND '$edate')" . $teamScopeClause;
-					} else {
-						$sql = "SELECT catalogueid, COUNT(*) FROM tbltriage WHERE status = '1' AND (datereceived BETWEEN '$sdate' AND '$edate')" . $teamScopeClause . " GROUP BY catalogueid";
-					}
-					$result = mysqli_query($link,$sql);
-					if($getRowCount($result) > 0){
-						while($row = mysqli_fetch_array($result)){
-							// Get catalogueid name
-							$totalCount = $row[1];
-					?>
-					<td><?php echo $totalCount; ?></td>
-					<?php
-						}
-					}
-					?>
+					<?php foreach ($chartRows as $chartRow) { ?>
+					<td><?= htmlspecialchars($chartRow['count']) ?></td>
+					<?php } ?>
 				</tr>
 			</table>
+			<?php
+			} elseif ($cSearch == false) {
+			?>
+			<p><strong><?= htmlspecialchars($langFile['report_status_chart_no_data']) ?></strong></p>
 			<?php
 			}
 			?>
