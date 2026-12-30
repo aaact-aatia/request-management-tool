@@ -418,9 +418,12 @@ if (isset($_FILES['fileToUpload'])) {
     $validatedUploads = rmt_validate_uploaded_files($_FILES['fileToUpload'], $lang);
     if ($formAction === 'upload_files' && empty($validatedUploads['errors']) && empty($validatedUploads['files'])) {
         $rollbackRequestSave();
-        $_SESSION['upload_error_message'] = ($lang === 'fr')
-            ? 'Veuillez choisir au moins un fichier a televerser.'
-            : 'Please choose at least one file to upload.';
+        $_SESSION['upload_error_message'] = [
+            'request_id' => $requestuidInt,
+            'message' => ($lang === 'fr')
+                ? 'Veuillez choisir au moins un fichier a televerser.'
+                : 'Please choose at least one file to upload.',
+        ];
         $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
@@ -428,7 +431,10 @@ if (isset($_FILES['fileToUpload'])) {
 
     if (!empty($validatedUploads['errors'])) {
         $rollbackRequestSave();
-        $_SESSION['upload_error_message'] = implode(' ', $validatedUploads['errors']);
+        $_SESSION['upload_error_message'] = [
+            'request_id' => $requestuidInt,
+            'message' => implode(' ', $validatedUploads['errors']),
+        ];
         $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
@@ -466,9 +472,12 @@ if (isset($_FILES['fileToUpload'])) {
 if ($formAction === 'upload_files') {
     if (empty($uploadedFileNames)) {
         $rollbackRequestSave();
-        $_SESSION['upload_error_message'] = ($lang === 'fr')
-            ? 'Veuillez choisir au moins un fichier a televerser.'
-            : 'Please choose at least one file to upload.';
+        $_SESSION['upload_error_message'] = [
+            'request_id' => $requestuidInt,
+            'message' => ($lang === 'fr')
+                ? 'Veuillez choisir au moins un fichier a televerser.'
+                : 'Please choose at least one file to upload.',
+        ];
         $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();

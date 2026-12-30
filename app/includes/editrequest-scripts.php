@@ -17,6 +17,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (target) {
             target.focus();
         }
+
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('status');
+        cleanUrl.searchParams.delete('focus');
+        window.history.replaceState(window.history.state, '', cleanUrl);
     }
 
     if (requestForm) {
