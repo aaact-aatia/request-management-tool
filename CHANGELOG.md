@@ -483,6 +483,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([d08bf02](https://github.com/aaact-aatia/request-management-tool/commit/d08bf02b3a17a72b42819b090bc95b898df87c5a))
 
+- Regenerate CHANGELOG.md [skip ci] ([bb8b6ab](https://github.com/aaact-aatia/request-management-tool/commit/bb8b6ab58c0739819a7e75125d5ac2ffac9cd04d))
+
 
 ### Fixed
 
@@ -805,6 +807,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Make save failure cleanup resilient ([b9f2a67](https://github.com/aaact-aatia/request-management-tool/commit/b9f2a674292f93383888eceb345263e579a2abc8))
 
 - Show empty state for catalogue report chart ([b9d0781](https://github.com/aaact-aatia/request-management-tool/commit/b9d07812c9d8d5fdbd26993aa1bcb956f30336ec))
+
+- Add table header scopes ([aa75b5f](https://github.com/aaact-aatia/request-management-tool/commit/aa75b5f4eb4671b4d136e9c6f59e70b402baa28d))
 
 
 ### Other
