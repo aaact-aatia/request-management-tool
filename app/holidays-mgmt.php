@@ -192,17 +192,17 @@ include 'includes/template/head.php';
             <table class="wb-tables table table-striped" data-wb-tables='{"ordering": true, "paging": true, "pageLength": 25}'>
                 <thead>
                     <tr>
-                        <th><?= $t['holiday_date'] ?></th>
-                        <th><?= $t['holiday_name'] ?></th>
-                        <th><?= $t['recurring'] ?></th>
-                        <th><?= $t['status'] ?></th>
-                        <th><?= $t['actions'] ?></th>
+                        <th scope="col"><?= $t['holiday_date'] ?></th>
+                        <th scope="col"><?= $t['holiday_name'] ?></th>
+                        <th scope="col"><?= $t['recurring'] ?></th>
+                        <th scope="col"><?= $t['status'] ?></th>
+                        <th scope="col"><?= $t['actions'] ?></th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php while ($row = mysqli_fetch_assoc($result)): ?>
                         <tr>
-                            <td><?= htmlspecialchars($row['holiday_date']) ?></td>
+                            <th scope="row"><?= htmlspecialchars($row['holiday_date']) ?></th>
                             <td><?= htmlspecialchars($row[$lang == 'fr' ? 'name_fr' : 'name_en']) ?></td>
                             <td><?= $row['recurring'] ? $t['yes'] : $t['no'] ?></td>
                             <td><?= $row['status'] ? $t['active'] : $t['inactive'] ?></td>

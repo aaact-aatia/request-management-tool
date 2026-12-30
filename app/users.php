@@ -157,9 +157,11 @@ include 'includes/template/head.php';
 			<table class="wb-tables wb-tables-filter table table-striped table-hover" data-wb-tables='{ "ordering" : true }'>
 				<thead>
 					<tr>
-						<th><?= htmlspecialchars($langFile['users_col_name']) ?></th>
-						<th><?= htmlspecialchars($langFile['users_col_email']) ?></th>
-						<th><?= htmlspecialchars($langFile['users_col_account_type']) ?></th>					<th><?= htmlspecialchars($langFile['users_col_team']) ?></th>						<th><?= htmlspecialchars($langFile['actions_column']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['users_col_name']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['users_col_email']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['users_col_account_type']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['users_col_team']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['actions_column']) ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -282,7 +284,7 @@ include 'includes/template/head.php';
 				}
 				?>
 				<tr>
-					<td><?php echo $row['firstname'];?> <?php echo $row['lastname'];?></td>
+					<th scope="row"><?php echo $row['firstname'];?> <?php echo $row['lastname'];?></th>
 					<td><?php echo $row['email'];?></td>
 					<td><?php echo $accounttypename ?></td>
 					<td><?php echo !empty($teamNames) ? htmlspecialchars(implode(', ', $teamNames)) : '—'; ?><?php if ($showRelationship) { ?><br><small><?php echo htmlspecialchars($relationshipLabel); ?>: <?php echo htmlspecialchars($relationshipName); ?></small><?php } ?></td>

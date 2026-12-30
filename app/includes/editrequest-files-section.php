@@ -65,12 +65,12 @@ if (!empty($files)) {
 <table class="wb-tables table" data-wb-tables='{ "ordering": true, "searching": true }' id="fileTable">
     <thead>
         <tr>
-            <th><?php echo $t['checkbox']; ?></th>
-            <th><?php echo $t['file_name']; ?></th>
-            <th><?php echo $t['file_type']; ?></th>
-            <th><?php echo $t['file_size']; ?></th>
-            <th><?php echo $t['date_submitted']; ?></th>
-            <th><?php echo $t['action']; ?></th>
+            <th scope="col"><?php echo $t['checkbox']; ?></th>
+            <th scope="col"><?php echo $t['file_name']; ?></th>
+            <th scope="col"><?php echo $t['file_type']; ?></th>
+            <th scope="col"><?php echo $t['file_size']; ?></th>
+            <th scope="col"><?php echo $t['date_submitted']; ?></th>
+            <th scope="col"><?php echo $t['action']; ?></th>
         </tr>
     </thead>
     <tbody>
@@ -82,7 +82,7 @@ if (!empty($files)) {
             $selectFileLabel = htmlspecialchars(sprintf($t['select_file'], (string) $file['name']), ENT_QUOTES, 'UTF-8');
             echo "<tr>";
             echo "<td><input type='checkbox' class='fileCheckbox' value='" . $fileName . "' aria-label='" . $selectFileLabel . "'></td>";
-            echo "<td>";
+            echo "<th scope='row'>";
             
             if (in_array($fileExtension, $validImageExtensions)) {
                 $previewLabel = htmlspecialchars(sprintf($t['preview_image'], (string) $file['name']), ENT_QUOTES, 'UTF-8');
@@ -91,7 +91,7 @@ if (!empty($files)) {
                 echo "<a href='" . $downloadUrl . "'>" . $fileName . "</a>";
             }
             
-            echo "</td>";
+            echo "</th>";
             echo "<td>" . $file['type'] . "</td>";
             echo "<td>" . $file['size'] . " KB</td>";
             $fileDate = trim((string)($file['dateadded'] ?? $file['date'] ?? ''));

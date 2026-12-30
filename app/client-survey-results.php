@@ -50,11 +50,11 @@ include 'includes/template/header.php';
 			<table class="wb-tables table table-striped table-hover table-sm" data-wb-tables='{"paging": false, "columnDefs": [{ "type": "html-num", "targets": 0 }]}'>
 				<thead>
 				<tr>
-					<th><?= htmlspecialchars($langFile['client_survey_results_request_num']) ?></th>
-					<th><?= htmlspecialchars($langFile['client_survey_results_title']) ?></th>
-					<th><?= htmlspecialchars($langFile['client_survey_results_overall']) ?></th>
-					<th><?= htmlspecialchars($langFile['client_survey_results_response']) ?></th>
-					<th><?= htmlspecialchars($langFile['client_survey_results_comments']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_results_request_num']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_results_title']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_results_overall']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_results_response']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_results_comments']) ?></th>
 				</tr>
 				</thead>
 				<tbody>
@@ -76,7 +76,7 @@ include 'includes/template/header.php';
 					$viewRequestLink = "viewrequest.php?erid=" . base64_encode($requestid) . "&lang=" . $_SESSION['lang'] . "&reqid=" . urlencode("a11y-" . $requestidnum);
 				?>
 				<tr>
-					<td><a href="<?= $viewRequestLink ?>">a11y-<?php echo $requestidnum ?> <span class="glyphicon glyphicon-eye-open"></span><span class="wb-inv"><?= htmlspecialchars($langFile['client_survey_results_details']) ?></span></a></td>
+					<th scope="row"><a href="<?= $viewRequestLink ?>">a11y-<?php echo $requestidnum ?> <span class="glyphicon glyphicon-eye-open"></span><span class="wb-inv"><?= htmlspecialchars($langFile['client_survey_results_details']) ?></span></a></th>
 					<td><?php echo $title ?></td>
 					<td><?php echo $overall ?>/10</td>
 					<td><?php echo $response ?>/10</td>

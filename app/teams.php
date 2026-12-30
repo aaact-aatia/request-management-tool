@@ -164,11 +164,11 @@ include 'includes/template/head.php';
 			<table class="wb-tables wb-tables-filter table table-striped table-hover" data-wb-tables='{ "ordering" : true }'>
 				<thead>
 					<tr>
-						<th><?= htmlspecialchars($langFile['teams_name_column']) ?></th>
-						<th><?= htmlspecialchars($langFile['teams_email_column']) ?></th>
-						<th><?= $_SESSION['lang'] === 'fr' ? 'Chef d\'équipe' : 'Team Lead' ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['teams_name_column']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['teams_email_column']) ?></th>
+						<th scope="col"><?= $_SESSION['lang'] === 'fr' ? 'Chef d\'équipe' : 'Team Lead' ?></th>
 						<?php if ($canEditTeams) { ?>
-						<th><?= htmlspecialchars($langFile['teams_actions']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['teams_actions']) ?></th>
 						<?php } ?>
 					</tr>
 				</thead>
@@ -177,7 +177,7 @@ include 'includes/template/head.php';
 					while($row = mysqli_fetch_array($result)){
 				?>
 					<tr>
-						<td><a href="team-details.php?lang=<?php echo urlencode($lang); ?>&id=<?php echo (int)$row['id']; ?>"><?php echo htmlspecialchars($row[$teamNameField]); ?></a></td>
+						<th scope="row"><a href="team-details.php?lang=<?php echo urlencode($lang); ?>&id=<?php echo (int)$row['id']; ?>"><?php echo htmlspecialchars($row[$teamNameField]); ?></a></th>
 						<td><?php echo $row['email'];?></td>
 						<td>
 							<?php
