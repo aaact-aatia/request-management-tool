@@ -729,6 +729,7 @@ return [
     'report_status_table_total_days_pct' => 'Percentage of Total Days',
     'report_status_chart_caption' => 'Demandes par offre de service de catalogue',
     'report_status_total_count' => 'Le compte total',
+    'report_status_chart_no_data' => 'Aucune donnée n\'est disponible pour les demandes par offre de service du catalogue pour la période sélectionnée.',
 
     // Répertoire des titres d’usage des organisations (organizations.php)
     'organizations_heading' => 'Organisations',

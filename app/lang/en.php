@@ -730,6 +730,7 @@ return [
     'report_status_table_total_days_pct' => 'Percentage of Total Days',
     'report_status_chart_caption' => 'Requests by catalogue service offering',
     'report_status_total_count' => 'Total count',
+    'report_status_chart_no_data' => 'No data is available for requests by catalogue service offering for the selected date range.',
 
     // Organization applied-title directory (organizations.php)
     'organizations_heading' => 'Organizations',
