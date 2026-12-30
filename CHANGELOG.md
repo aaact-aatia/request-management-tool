@@ -495,6 +495,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([5008cbb](https://github.com/aaact-aatia/request-management-tool/commit/5008cbbfb1abd336582023416a79f4431eb44c06))
 
+- Regenerate CHANGELOG.md [skip ci] ([37bf0b9](https://github.com/aaact-aatia/request-management-tool/commit/37bf0b9935e38c27208e2b397d21cef27c870057))
+
 
 ### Fixed
 
@@ -845,6 +847,14 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Limit saved form baseline marker ([7f6a730](https://github.com/aaact-aatia/request-management-tool/commit/7f6a730288a07782b0ae97ac75c416b29fc2104c))
 
 - Reconcile communication log save state ([b254192](https://github.com/aaact-aatia/request-management-tool/commit/b2541924093455561344434f3eaac5b53a495c0d))
+
+- Track unsaved edit fields by user input ([9a9845e](https://github.com/aaact-aatia/request-management-tool/commit/9a9845ea92db77bc382d2c2725557f25b8715355))
+
+- Track restored fields and WET changes ([36fc3c4](https://github.com/aaact-aatia/request-management-tool/commit/36fc3c41a9d00bebff22b7705c683e590909f29a))
+
+- Track dependent request hierarchy changes ([c6c54a3](https://github.com/aaact-aatia/request-management-tool/commit/c6c54a30628645b23c0eb266457fa47f677768d3))
+
+- Rebase removed hierarchy fields ([2d06acb](https://github.com/aaact-aatia/request-management-tool/commit/2d06acbd368629c54af023ef650c1a75271503a6))
 
 
 ### Other
