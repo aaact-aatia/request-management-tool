@@ -204,8 +204,13 @@ include 'includes/template/header.php';
                     $abbreviation = (string) $organization[$lang === 'fr' ? 'abbreviationfr' : 'abbreviationen'];
                     ?>
                     <tr>
-                        <td lang="en"><?= htmlspecialchars($organization['nameen']) ?></td>
+                        <?php if ($lang === 'en'): ?>
+                        <th scope="row" lang="en"><?= htmlspecialchars($organization['nameen']) ?></th>
                         <td lang="fr"><?= htmlspecialchars($organization['namefr']) ?></td>
+                        <?php else: ?>
+                        <td lang="en"><?= htmlspecialchars($organization['nameen']) ?></td>
+                        <th scope="row" lang="fr"><?= htmlspecialchars($organization['namefr']) ?></th>
+                        <?php endif; ?>
                         <td lang="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($abbreviation) ?></td>
                         <td><?= htmlspecialchars($isActive ? $langFile['organizations_active'] : $langFile['organizations_inactive']) ?></td>
                         <td>

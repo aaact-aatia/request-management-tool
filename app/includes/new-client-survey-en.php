@@ -35,13 +35,13 @@ include 'includes/template/head.php';
 			<table class="wb-tables table table-striped table-hover table-sm" data-wb-tables='{"paging": true,"pageLength": 50, "columnDefs": [{ "type": "html-num", "targets": 0 }]}'>
 				<thead>
 					<tr>
-						<th>Request #</th>
-						<th>Title</th>
-						<th>Over-all satisfaction</th>
-						<th>Response time</th>
-						<th>Comments</th>
-						<th style="display:none;">Catalogue Name</th>
-						<th style="display:none;">Service Name</th>
+						<th scope="col">Request #</th>
+						<th scope="col">Title</th>
+						<th scope="col">Over-all satisfaction</th>
+						<th scope="col">Response time</th>
+						<th scope="col">Comments</th>
+						<th scope="col" style="display:none;">Catalogue Name</th>
+						<th scope="col" style="display:none;">Service Name</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -71,7 +71,7 @@ include 'includes/template/head.php';
                     $service_name = $row2[0];
 				?>
 					<tr>
-						<td><a href="viewrequest-en.php?erid=<?php echo base64_encode($requestid);?>">a11y-<?php echo $requestidnum ?> <span class="glyphicon glyphicon-eye-open"></span><span class="wb-inv">details</span></a></td>
+						<th scope="row"><a href="viewrequest-en.php?erid=<?php echo base64_encode($requestid);?>">a11y-<?php echo $requestidnum ?> <span class="glyphicon glyphicon-eye-open"></span><span class="wb-inv">details</span></a></th>
 						<td><?php echo $title ?></td>
 						<td><?php echo $overall ?>/10</td>
 						<td><?php echo $response ?>/10</td>

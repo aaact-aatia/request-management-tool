@@ -67,9 +67,9 @@ include 'includes/template/header.php';
 			<table class="wb-tables table table-striped table-hover table-sm" data-wb-tables='{"paging": false, "columnDefs": [{ "type": "html-num", "targets": 0 }]}'>
 				<thead>
 				<tr>
-					<th><?= htmlspecialchars($langFile['client_survey_pending_col_request']) ?></th>
-					<th><?= htmlspecialchars($langFile['client_survey_pending_col_title']) ?></th>
-					<th><?= htmlspecialchars($langFile['client_survey_pending_col_actions']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_pending_col_request']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_pending_col_title']) ?></th>
+					<th scope="col"><?= htmlspecialchars($langFile['client_survey_pending_col_actions']) ?></th>
 				</tr>
 				</thead>
 				<tbody>
@@ -90,7 +90,7 @@ include 'includes/template/header.php';
 					if ($survey==1) {
 				?>
 				<tr>
-					<td><a href="viewrequest.php?lang=<?= $_SESSION['lang'] ?>&erid=<?php echo base64_encode($requestid);?>&reqid=<?php echo urlencode('a11y-' . $requesttid);?>">a11y-<?php echo $requesttid ?> <span class="glyphicon glyphicon-eye-open"></span><span class="wb-inv"><?= htmlspecialchars($langFile['client_survey_pending_details']) ?></span></a></td>
+					<th scope="row"><a href="viewrequest.php?lang=<?= $_SESSION['lang'] ?>&erid=<?php echo base64_encode($requestid);?>&reqid=<?php echo urlencode('a11y-' . $requesttid);?>">a11y-<?php echo $requesttid ?> <span class="glyphicon glyphicon-eye-open"></span><span class="wb-inv"><?= htmlspecialchars($langFile['client_survey_pending_details']) ?></span></a></th>
 					<td><?php echo $title ?></td>
 					<td><a class="btn btn-primary mrgn-bttm-sm" href="<?= htmlspecialchars(app_path('')) ?>/client-survey-link.php?lang=<?= htmlspecialchars($_SESSION['lang']) ?>&erid=<?php echo $nrequestid; ?>"><?= htmlspecialchars($langFile['client_survey_pending_view_links']) ?></a></td>
 				</tr>

@@ -246,11 +246,11 @@ $requestDetailsJSON = $result["requestDetails"]; // This is in JSON format.
 // Start generating the table
 echo '<table class="wb-tables table table-striped" data-ordering="false">';
 echo '<thead><tr>
-        <th data-orderable="false">' . htmlspecialchars($langFile['report_status_table_status']) . '</th>
-        <th>' . htmlspecialchars($langFile['report_status_table_avg_time']) . '</th>
-        <th>' . htmlspecialchars($langFile['report_status_table_avg_occurrence']) . '</th>
-        <th>' . htmlspecialchars($langFile['report_status_table_occurrence_pct']) . '</th>
-        <th>' . htmlspecialchars($langFile['report_status_table_total_days_pct']) . '</th>
+        <th scope="col" data-orderable="false">' . htmlspecialchars($langFile['report_status_table_status']) . '</th>
+        <th scope="col">' . htmlspecialchars($langFile['report_status_table_avg_time']) . '</th>
+        <th scope="col">' . htmlspecialchars($langFile['report_status_table_avg_occurrence']) . '</th>
+        <th scope="col">' . htmlspecialchars($langFile['report_status_table_occurrence_pct']) . '</th>
+        <th scope="col">' . htmlspecialchars($langFile['report_status_table_total_days_pct']) . '</th>
       </tr></thead>';
 echo '<tbody>';
 
@@ -277,7 +277,7 @@ foreach ($preferredOrder as $statusName) {
         $percentageOfTotalDaysFormatted = number_format($avg["percentageOfTotalDays"], 3) . '%';
 
         echo "<tr>
-                <td>{$statusName}</td>
+                <th scope='row'>{$statusName}</th>
                 <td>{$averageTimeFormatted}</td>
                 <td>{$avgDaysPerOccurrenceFormatted}</td>
                 <td>{$avgOccurrenceFormatted}</td>
@@ -331,11 +331,11 @@ echo '</tbody></table>';
 				<tr>
 					<td></td>
 					<?php foreach ($chartRows as $chartRow) { ?>
-					<th><?= htmlspecialchars($chartRow['name']) ?></th>
+					<th scope="col"><?= htmlspecialchars($chartRow['name']) ?></th>
 					<?php } ?>
 				</tr>
 				<tr>
-					<th><?= htmlspecialchars($langFile['report_status_total_count']) ?></th>
+					<th scope="row"><?= htmlspecialchars($langFile['report_status_total_count']) ?></th>
 					<?php foreach ($chartRows as $chartRow) { ?>
 					<td><?= htmlspecialchars($chartRow['count']) ?></td>
 					<?php } ?>

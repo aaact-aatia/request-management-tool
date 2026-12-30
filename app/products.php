@@ -109,8 +109,8 @@ include 'includes/template/head.php';
 			<table class="wb-tables wb-tables-filter table table-striped table-hover" data-wb-tables='{ "ordering" : true }'>
 				<thead>
 					<tr>
-						<th><?= htmlspecialchars($langFile['products_name_column']) ?></th>
-						<th><?= htmlspecialchars($langFile['products_actions_column']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['products_name_column']) ?></th>
+						<th scope="col"><?= htmlspecialchars($langFile['products_actions_column']) ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -118,7 +118,7 @@ include 'includes/template/head.php';
 					while($row = mysqli_fetch_array($result)){
 				?>
 					<tr>
-						<td><?php echo $row[$nameColumn];?></td>				
+						<th scope="row"><?php echo $row[$nameColumn];?></th>
 						<td>
 							<a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/edit-product.php?id=<?php echo $row['id'];?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['products_edit_button']) ?><span class="wb-inv"> <?php echo $row[$nameColumn]; ?></span> <?= htmlspecialchars($langFile['products_product_label']) ?></a> <a class="wb-lbx lbx-modal btn btn-primary btn-block" href="includes/delete-product.php?id=<?php echo $row['id'];?>&lang=<?= $_SESSION['lang'] ?>"><?= htmlspecialchars($langFile['products_delete_button']) ?><span class="wb-inv"> <?php echo $row[$nameColumn]; ?></span> <?= htmlspecialchars($langFile['products_product_label']) ?></a>
 						</td>
