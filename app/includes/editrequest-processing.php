@@ -118,13 +118,13 @@ if (!in_array($formAction, ['update_request', 'upload_files', 'add_log'], true))
 
 if ($formAction === 'add_log') {
     if (!$canEditCommunicationLogs) {
-        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
+        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log', 'request_id' => $requestuidInt];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
         exit();
     }
 
     if (trim((string) $adminnotes) === '') {
-        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log'];
+        $_SESSION['edit_section_status'] = ['status' => 'logfailed', 'focus' => 'log', 'request_id' => $requestuidInt];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logfailed&focus=log#communications"));
         exit();
     }
@@ -424,7 +424,7 @@ if (isset($_FILES['fileToUpload'])) {
                 ? 'Veuillez choisir au moins un fichier a televerser.'
                 : 'Please choose at least one file to upload.',
         ];
-        $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
+        $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload', 'request_id' => $requestuidInt];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
     }
@@ -435,7 +435,7 @@ if (isset($_FILES['fileToUpload'])) {
             'request_id' => $requestuidInt,
             'message' => implode(' ', $validatedUploads['errors']),
         ];
-        $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
+        $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload', 'request_id' => $requestuidInt];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
     }
@@ -478,7 +478,7 @@ if ($formAction === 'upload_files') {
                 ? 'Veuillez choisir au moins un fichier a televerser.'
                 : 'Please choose at least one file to upload.',
         ];
-        $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload'];
+        $_SESSION['edit_section_status'] = ['status' => 'uploadfailed', 'focus' => 'upload', 'request_id' => $requestuidInt];
         header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadfailed&focus=upload"));
         exit();
     }
@@ -504,7 +504,7 @@ if ($formAction === 'upload_files') {
     mysqli_commit($link);
     $requestSaveCommitted = true;
     $uploadedBlobCodes = [];
-    $_SESSION['edit_section_status'] = ['status' => 'uploadsuccess', 'focus' => 'upload'];
+    $_SESSION['edit_section_status'] = ['status' => 'uploadsuccess', 'focus' => 'upload', 'request_id' => $requestuidInt];
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=uploadsuccess&focus=upload"));
     exit();
 }
@@ -1250,7 +1250,7 @@ if (!$isCurrentResolved && $isTargetResolved) {
 }
 
 if ($communicationLogAdded) {
-    $_SESSION['edit_section_status'] = ['status' => 'logsuccess', 'focus' => 'log'];
+    $_SESSION['edit_section_status'] = ['status' => 'logsuccess', 'focus' => 'log', 'request_id' => $requestuidInt];
     header("Location: " . app_path("/editrequest.php?lang=$lang&id=$requestuid&status=logsuccess&focus=log#communications"));
     exit();
 }
