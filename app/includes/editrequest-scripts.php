@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const cleanUrl = new URL(window.location.href);
         cleanUrl.searchParams.delete('status');
         cleanUrl.searchParams.delete('focus');
+        cleanUrl.hash = '';
         window.history.replaceState(window.history.state, '', cleanUrl);
     }
 
