@@ -947,7 +947,7 @@ if ($canFullFieldEdit) {
 }
 
 // Add communications notes
-if ($canEditCommunicationLogs && trim((string) $adminnotes) !== '') {
+if ($formAction === 'add_log' && $canEditCommunicationLogs && trim((string) $adminnotes) !== '') {
     if ($requestFieldHistoryEnabled) {
         rmt_append_request_change($generalRequestChanges, 'staff_note_added', null, $adminnotes);
     }
