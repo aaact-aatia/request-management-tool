@@ -505,6 +505,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 
 - Regenerate CHANGELOG.md [skip ci] ([94cf023](https://github.com/aaact-aatia/request-management-tool/commit/94cf023fc422f3471016e8ab6e808094eedb97c9))
 
+- Regenerate CHANGELOG.md [skip ci] ([a046771](https://github.com/aaact-aatia/request-management-tool/commit/a0467711d4166c9c26c544d6294b3d2fe7b268bb))
+
 
 ### Fixed
 
@@ -871,6 +873,8 @@ configs, reworked `database/seed.sql`, and added the `docs/future/*` and
 - Preserve hyphens in attachment filenames ([2dca784](https://github.com/aaact-aatia/request-management-tool/commit/2dca784bb8f3c6b900c9cf7fdd8cf7397ec2372c))
 
 - Prevent stale communication log submissions ([6677599](https://github.com/aaact-aatia/request-management-tool/commit/66775992cc6e28c6b3248cf5435641e185d86500))
+
+- Strengthen email validation ([63f54ce](https://github.com/aaact-aatia/request-management-tool/commit/63f54ce174664a8e3a98743472f6a14572e731a8))
 
 
 ### Other
