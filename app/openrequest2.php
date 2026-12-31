@@ -31,6 +31,8 @@ $translations = [
         'first_name' => 'First name',
         'last_name' => 'Last name',
         'email' => 'Email',
+        'email_hint' => 'Enter a complete email address, such as name@example.ca.',
+        'email_invalid' => 'Enter a valid email address that includes a complete domain, such as name@example.ca.',
         'department_agency' => 'Department/agency',
         'select_department_agency' => 'Select a department or agency',
         'department_agency_hint' => 'Start typing a department, agency, or acronym, or enter another organization.',
@@ -50,6 +52,8 @@ $translations = [
         'first_name' => 'Prénom',
         'last_name' => 'Nom',
         'email' => 'Courriel',
+        'email_hint' => 'Saisissez une adresse courriel complète, comme nom@exemple.ca.',
+        'email_invalid' => 'Saisissez une adresse courriel valide comprenant un domaine complet, comme nom@exemple.ca.',
         'department_agency' => 'Ministère/organisme',
         'select_department_agency' => 'Sélectionnez un ministère ou organisme',
         'department_agency_hint' => 'Commencez à saisir un ministère, un organisme ou un acronyme, ou entrez une autre organisation.',
@@ -58,6 +62,10 @@ $translations = [
     ]
 ];
 $t = $translations[$lang];
+$emailError = isset($_SESSION['openrequest_email_error'])
+    ? (bool) $_SESSION['openrequest_email_error']
+    : false;
+unset($_SESSION['openrequest_email_error']);
 
 function intakeId(array $draftData, string $key, bool $allowZero = false): int
 {
@@ -116,6 +124,11 @@ include 'includes/template/head.php';
     <?php endif; ?>
 
     <form method="post" action="openrequest3.php?lang=<?= htmlspecialchars($lang) ?>">
+        <?php if ($emailError): ?>
+        <div id="form-errors" class="alert alert-danger" role="alert" tabindex="-1">
+            <p><a href="#clientemail"><?= htmlspecialchars($t['email_invalid']) ?></a></p>
+        </div>
+        <?php endif; ?>
         <input type="hidden" name="catalogueid" value="<?= $catalogueid ?>">
         <input type="hidden" name="serviceid" value="<?= $serviceid ?>">
         <input type="hidden" name="subserviceid" value="<?= $subserviceid ?>">
@@ -132,7 +145,19 @@ include 'includes/template/head.php';
 
         echo renderTextInput('clientfname', $t['first_name'], $draftData['clientfname'] ?? '', true, false, 'text', 'autocomplete="given-name"', true);
         echo renderTextInput('clientlname', $t['last_name'], $draftData['clientlname'] ?? '', true, false, 'text', 'autocomplete="family-name"', true);
-        echo renderTextInput('clientemail', $t['email'], $draftData['clientemail'] ?? '', true, false, 'email', 'autocomplete="email"', true);
+        $emailAttributes = 'autocomplete="email" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" aria-describedby="clientemail-hint';
+        if ($emailError) {
+            $emailAttributes .= ' clientemail-error';
+        }
+        $emailAttributes .= '"';
+        if ($emailError) {
+            $emailAttributes .= ' aria-invalid="true"';
+        }
+        echo renderTextInput('clientemail', $t['email'], $draftData['clientemail'] ?? '', true, false, 'email', $emailAttributes, true);
+        echo '<p id="clientemail-hint">' . htmlspecialchars($t['email_hint']) . '</p>';
+        if ($emailError) {
+            echo '<p id="clientemail-error" class="text-danger">' . htmlspecialchars($t['email_invalid']) . '</p>';
+        }
         if ($departments === []) {
             echo renderTextInput('departmentagency', $t['department_agency'], $selectedDepartment, true, false, 'text', 'autocomplete="off" aria-describedby="departmentagency-hint"', true);
             echo '<p id="departmentagency-hint">' . htmlspecialchars($t['department_agency_hint']) . '</p>';

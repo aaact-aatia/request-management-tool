@@ -253,6 +253,28 @@ class HelpersTest extends TestCase
         $this->assertFalse(hasValue(null));
     }
 
+    /**
+     * @dataProvider emailValidationCases
+     */
+    public function testEmailValidationRequiresACompleteDomain(string $email, bool $expected): void
+    {
+        $this->assertSame($expected, rmt_is_valid_email($email));
+    }
+
+    public static function emailValidationCases(): array
+    {
+        return [
+            'government address' => ['person@canada.ca', true],
+            'subdomain address' => ['person@mail.department.canada.ca', true],
+            'plus addressing' => ['person+requests@example.com', true],
+            'missing domain suffix' => ['hello@hello', false],
+            'single-character suffix' => ['person@example.c', false],
+            'missing local part' => ['@example.ca', false],
+            'missing at sign' => ['person.example.ca', false],
+            'overlong address' => [str_repeat('a', 243) . '@example.ca', false],
+        ];
+    }
+
     public function testGetPostValue()
     {
         $_POST['test'] = "Hello World<script>";
