@@ -1749,6 +1749,20 @@ function getTeamMembersByContact($link, $contactid) {
     return $members;
 }
 
+function rmt_is_valid_email(string $email): bool {
+    if ($email === '' || strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        return false;
+    }
+
+    $atPosition = strrpos($email, '@');
+    if ($atPosition === false) {
+        return false;
+    }
+
+    $domain = substr($email, $atPosition + 1);
+    return preg_match('/\.[A-Za-z0-9][A-Za-z0-9-]{0,62}[A-Za-z0-9]$/', $domain) === 1;
+}
+
 // ============================================================================
 // HTML RENDERING HELPERS
 // ============================================================================

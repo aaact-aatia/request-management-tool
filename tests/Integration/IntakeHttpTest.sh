@@ -347,6 +347,31 @@ request -b "$draft_cookies" "${base_url}/openrequest2.php?lang=en" > "$work_dir/
 assert_contains "$work_dir/draft.html" 'value="Restored request subject"' \
     'request subject survives draft restoration'
 
+invalid_email_before=$(db_query 'SELECT COUNT(*) FROM tbltriage')
+invalid_email_cookies="$work_dir/invalid-email-cookies.txt"
+request -D "$work_dir/invalid-email-headers.txt" -o /dev/null -c "$invalid_email_cookies" -X POST \
+    --data-urlencode "catalogueid=${terminal_catalogue_id}" \
+    --data 'serviceid=0' \
+    --data 'subserviceid=0' \
+    --data-urlencode 'request_subject=Invalid email validation' \
+    --data 'clientfname=Invalid' \
+    --data 'clientlname=Email' \
+    --data 'clientemail=hello@hello' \
+    --data-urlencode 'departmentagency=Treasury Board of Canada Secretariat (TBS)' \
+    "${base_url}/openrequest3.php?lang=en"
+invalid_email_after=$(db_query 'SELECT COUNT(*) FROM tbltriage')
+if ! grep -Fiq 'location: /openrequest2.php?lang=en&status=failed' "$work_dir/invalid-email-headers.txt" \
+    || [[ "$invalid_email_before" != "$invalid_email_after" ]]; then
+    printf 'FAIL: public intake accepted an email without a complete domain\n' >&2
+    exit 1
+fi
+request -b "$invalid_email_cookies" "${base_url}/openrequest2.php?lang=en" > "$work_dir/invalid-email.html"
+assert_control_contains "$work_dir/invalid-email.html" 'clientemail' 'aria-invalid="true"' \
+    'invalid email is identified on the restored intake form'
+assert_contains "$work_dir/invalid-email.html" 'Enter a valid email address that includes a complete domain' \
+    'invalid email restoration includes a specific error'
+printf 'PASS: public intake rejects an email without a complete domain server-side\n'
+
 missing_subject_before=$(db_query 'SELECT COUNT(*) FROM tbltriage')
 request -D "$work_dir/missing-subject-headers.txt" -o /dev/null -X POST \
     --data-urlencode "catalogueid=${terminal_catalogue_id}" \
